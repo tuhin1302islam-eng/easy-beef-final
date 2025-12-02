@@ -241,14 +241,34 @@ const SidebarTrigger = React.forwardRef<
   const { isMobile, toggleSidebar, open } = useSidebar()
   const Comp = isMobile ? SheetTrigger : Button;
 
+  if (isMobile) {
+    return (
+        <Comp asChild>
+            <Button
+                ref={ref}
+                data-sidebar="trigger"
+                variant="ghost"
+                size="icon"
+                className={cn("md:hidden", className)}
+                onClick={(event) => {
+                    onClick?.(event);
+                }}
+                {...props}
+            >
+                <PanelLeft />
+                <span className="sr-only">Toggle Sidebar</span>
+            </Button>
+        </Comp>
+    );
+  }
+
   return (
     <Comp
       ref={ref}
-      asChild={isMobile}
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      className={cn("md:flex", className)}
+      className={cn("hidden md:flex", className)}
       onClick={(event) => {
         onClick?.(event)
         if (!isMobile) {
@@ -257,22 +277,8 @@ const SidebarTrigger = React.forwardRef<
       }}
       {...props}
     >
-      {isMobile ? 
-        <Button
-            data-sidebar="trigger"
-            variant="ghost"
-            size="icon"
-            className={cn(className)}
-        >
-            <PanelLeft />
-            <span className="sr-only">Toggle Sidebar</span>
-        </Button>
-      : 
-        <>
-            <PanelLeft />
-            <span className="sr-only">Toggle Sidebar</span>
-        </>
-      }
+      <PanelLeft />
+      <span className="sr-only">Toggle Sidebar</span>
     </Comp>
   )
 })

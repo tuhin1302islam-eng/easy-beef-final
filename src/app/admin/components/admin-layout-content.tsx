@@ -27,18 +27,18 @@ export default function AdminLayoutContent({ children }: { children: React.React
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas">
+        <SidebarHeader>
+        <div className="flex items-center gap-2 p-2">
+            <Logo />
+        </div>
+        </SidebarHeader>
         <SidebarContent>
-            <SidebarHeader>
-            <div className="flex items-center gap-2 p-2">
-                <Logo />
-            </div>
-            </SidebarHeader>
             <SidebarMenu>
                 <SidebarMenuItem>
                 <SidebarMenuButton asChild tooltip="Dashboard">
                     <Link href="/admin">
                     <Home />
-                    <span>Dashboard</span>
+                    <span className="inline">Dashboard</span>
                     </Link>
                 </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -46,7 +46,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
                 <SidebarMenuButton asChild tooltip="Members">
                     <Link href="/admin/members">
                     <Users />
-                    <span>Members</span>
+                    <span className="inline">Members</span>
                     </Link>
                 </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -54,7 +54,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
                 <SidebarMenuButton asChild tooltip="Payments">
                     <Link href="/admin/payments">
                     <CreditCard />
-                    <span>Payments</span>
+                    <span className="inline">Payments</span>
                     </Link>
                 </SidebarMenuButton>
                 </SidebarMenuItem>
@@ -62,7 +62,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
                 <SidebarMenuButton asChild tooltip="Expenses">
                     <Link href="/admin/expenses">
                     <TrendingDown />
-                    <span>Expenses</span>
+                    <span className="inline">Expenses</span>
                     </Link>
                 </SidebarMenuButton>
                 </SidebarMenuItem>
