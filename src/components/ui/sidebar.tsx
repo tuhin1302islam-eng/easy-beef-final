@@ -238,32 +238,31 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, children, ...props }, ref) => {
-  const { isMobile, toggleSidebar, open } = useSidebar()
-  const Comp = isMobile ? SheetTrigger : Button;
-
+  const { isMobile, toggleSidebar, open } = useSidebar();
+  const Comp = isMobile ? SheetTrigger : 'div';
+  
   if (isMobile) {
-    return (
-        <Comp asChild>
-            <Button
-                ref={ref}
-                data-sidebar="trigger"
-                variant="ghost"
-                size="icon"
-                className={cn("md:hidden", className)}
-                onClick={(event) => {
-                    onClick?.(event);
-                }}
-                {...props}
-            >
-                <PanelLeft />
-                <span className="sr-only">Toggle Sidebar</span>
-            </Button>
-        </Comp>
-    );
+      return (
+          <SheetTrigger asChild>
+              <Button
+                  ref={ref}
+                  variant="ghost"
+                  size="icon"
+                  className={cn("md:hidden", className)}
+                  onClick={(event) => {
+                      onClick?.(event);
+                  }}
+                  {...props}
+              >
+                  <PanelLeft />
+                  <span className="sr-only">Toggle Sidebar</span>
+              </Button>
+          </SheetTrigger>
+      );
   }
 
   return (
-    <Comp
+    <Button
       ref={ref}
       data-sidebar="trigger"
       variant="ghost"
@@ -279,7 +278,7 @@ const SidebarTrigger = React.forwardRef<
     >
       <PanelLeft />
       <span className="sr-only">Toggle Sidebar</span>
-    </Comp>
+    </Button>
   )
 })
 SidebarTrigger.displayName = "SidebarTrigger"
