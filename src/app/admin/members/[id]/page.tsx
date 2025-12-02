@@ -58,8 +58,8 @@ export default async function AdminMemberProfilePage({
         <div className="md:col-span-1 flex flex-col gap-8">
             <Card>
                 <CardHeader>
-                    <div className="flex items-center gap-4">
-                        <Avatar className="h-20 w-20 border">
+                    <div className="flex flex-col items-center gap-4 text-center">
+                        <Avatar className="h-24 w-24 border">
                             <AvatarImage src={member.imageUrl} alt={member.name} />
                             <AvatarFallback className="text-3xl">{member.name.charAt(0)}</AvatarFallback>
                         </Avatar>
@@ -70,12 +70,12 @@ export default async function AdminMemberProfilePage({
                     </div>
                 </CardHeader>
                 <CardContent className="space-y-3 text-sm">
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center gap-2">
                         <BadgeIcon className="h-4 w-4 text-muted-foreground" />
                         <span className="text-muted-foreground">Role:</span>
                         <Badge variant={member.role === 'admin' ? 'default' : 'secondary'} className="capitalize">{member.role}</Badge>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center justify-center gap-2">
                         <Calendar className="h-4 w-4 text-muted-foreground" />
                         <span className="text-muted-foreground">Joined:</span>
                         <span className="font-medium">{formatDate(member.joinDate)}</span>
@@ -84,10 +84,10 @@ export default async function AdminMemberProfilePage({
             </Card>
 
             <Card>
-                <CardHeader>
+                <CardHeader className="text-center">
                     <CardTitle>Total Contribution</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="text-center">
                     <p className="text-3xl font-bold">{formatCurrency(totalPaid)}</p>
                     <p className="text-xs text-muted-foreground">Sum of all completed payments</p>
                 </CardContent>
@@ -99,7 +99,7 @@ export default async function AdminMemberProfilePage({
                 <CardHeader>
                 <CardTitle>Payment History</CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="overflow-x-auto">
                 <Table>
                     <TableHeader>
                     <TableRow>

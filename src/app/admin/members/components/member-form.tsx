@@ -35,7 +35,6 @@ import {
 } from '@/components/ui/select';
 import { UserPlus, Pencil } from 'lucide-react';
 import { ImageUpload } from './image-upload';
-import { ScrollArea } from '@/components/ui/scroll-area';
 
 const memberSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -101,6 +100,13 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
   return (
       <Form {...form}>
         <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <FormItem>
+            <FormLabel>Profile Picture (Optional)</FormLabel>
+            <FormControl>
+              <ImageUpload name="image" existingImageUrl={member?.imageUrl} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
           <FormField
             control={form.control}
             name="name"
@@ -148,13 +154,6 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
               </FormItem>
             )}
           />
-          <FormItem>
-            <FormLabel>Profile Picture (Optional)</FormLabel>
-            <FormControl>
-              <ImageUpload name="image" existingImageUrl={member?.imageUrl} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
           <DialogFooter>
             <Button variant="ghost" type="button" onClick={handleCancel}>Cancel</Button>
             <Button type="submit" disabled={isPending}>

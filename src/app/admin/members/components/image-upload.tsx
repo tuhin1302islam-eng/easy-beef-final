@@ -33,7 +33,7 @@ export function ImageUpload({ name, existingImageUrl }: ImageUploadProps) {
   };
 
   return (
-    <div className="flex flex-col items-center gap-4">
+    <div className="flex flex-col items-center justify-center gap-4">
       <Avatar className="h-32 w-32 border-2 border-dashed">
         <AvatarImage src={preview || undefined} alt="Profile preview" className="object-cover" />
         <AvatarFallback className="bg-muted">
