@@ -21,7 +21,7 @@
     "amount": 50,
     "timestamp": "2024-05-03T12:00:00.000Z",
     "paymentMethod": "Cash",
-    "status": "Pending"
+    "status": "Completed"
   },
   {
     "id": "payment-4",
