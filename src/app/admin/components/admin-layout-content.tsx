@@ -29,8 +29,8 @@ export default function AdminLayoutContent({ children }: { children: React.React
       <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center justify-between p-2">
-            <Logo />
-            <SidebarTrigger className="flex md:hidden" />
+            <Logo className="hidden md:flex" />
+            <SidebarTrigger />
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -72,6 +72,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
+           <SidebarTrigger className="flex md:hidden" />
           <div className="flex-1">{/* Can add breadcrumbs here later */}</div>
         </header>
         <main className="flex-1 p-2 sm:p-4 md:p-6">{children}</main>
