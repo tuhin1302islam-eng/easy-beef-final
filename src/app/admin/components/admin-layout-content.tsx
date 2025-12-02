@@ -13,7 +13,6 @@ import {
   SidebarMenuButton,
   SidebarInset,
 } from '@/components/ui/sidebar';
-import { SheetTitle } from '@/components/ui/sheet';
 import { useAuth } from '../auth-context';
 import { PasswordDialog } from '../password-dialog';
 import { Logo } from '@/components/logo';
@@ -28,7 +27,6 @@ export default function AdminLayoutContent({ children }: { children: React.React
   return (
     <SidebarProvider>
       <Sidebar collapsible="icon">
-        <SheetTitle className="sr-only">Admin Menu</SheetTitle>
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <Logo />
