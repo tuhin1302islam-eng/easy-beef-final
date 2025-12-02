@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/select';
 import { UserPlus, Pencil } from 'lucide-react';
 import { ImageUpload } from './image-upload';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 const memberSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
@@ -64,6 +65,7 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
 
   const onSubmit = (values: z.infer<typeof memberSchema>) => {
     const formData = new FormData(formRef.current!);
+    const image = formData.get('image') as File | undefined;
     
     startTransition(async () => {
       let result;
@@ -71,7 +73,6 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
         formData.append('id', member.id);
         result = await updateMember(formData);
       } else {
-        const image = formData.get('image') as File | undefined;
         result = await createMember(values, image);
       }
 
@@ -183,7 +184,9 @@ export function AddMemberDialog() {
                         Fill in the details to add a new member to the group.
                     </DialogDescription>
                 </DialogHeader>
-                <MemberForm onFormSubmit={() => setOpen(false)} />
+                <ScrollArea className="max-h-[70vh] p-4">
+                  <MemberForm onFormSubmit={() => setOpen(false)} />
+                </ScrollArea>
             </DialogContent>
         </Dialog>
     )
@@ -206,7 +209,9 @@ export function EditMemberDialog({ member }: { member: Member }) {
                         Update the details for {member.name}.
                     </DialogDescription>
                 </DialogHeader>
-                <MemberForm member={member} onFormSubmit={() => setOpen(false)} />
+                <ScrollArea className="max-h-[70vh] p-4">
+                  <MemberForm member={member} onFormSubmit={() => setOpen(false)} />
+                </ScrollArea>
             </DialogContent>
         </Dialog>
     )
