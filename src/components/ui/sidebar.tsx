@@ -265,16 +265,14 @@ const SidebarTrigger = React.forwardRef<
       className={cn(className, !isMobile && "md:flex", isMobile && "md:hidden" )}
       onClick={(event) => {
         onClick?.(event)
-        toggleSidebar()
+        if (!isMobile) {
+            toggleSidebar()
+        }
       }}
       {...props}
     >
-      {isMobile ? (<PanelLeft/>) : (
-          <>
-            <PanelLeft />
-            <span className="sr-only">Toggle Sidebar</span>
-          </>
-      )}
+      <PanelLeft />
+      <span className="sr-only">Toggle Sidebar</span>
     </Comp>
   )
 })
