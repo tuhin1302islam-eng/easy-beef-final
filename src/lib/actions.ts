@@ -62,14 +62,8 @@ async function handleImageUpload(image: File | undefined): Promise<string | unde
   return `/uploads/members/${imageName}`;
 }
 
-export async function createMember(formData: FormData) {
-  const rawData = {
-    name: formData.get('name'),
-    email: formData.get('email'),
-    role: formData.get('role'),
-  };
-  
-  const validation = memberSchema.safeParse(rawData);
+export async function createMember(values: z.infer<typeof memberSchema>, image?: File) {
+  const validation = memberSchema.safeParse(values);
 
   if (!validation.success) {
     console.error(validation.error.flatten().fieldErrors);
@@ -81,7 +75,6 @@ export async function createMember(formData: FormData) {
     return { success: false, message: 'A member with this email already exists.' };
   }
 
-  const image = formData.get('image') as File | undefined;
   let imageUrl: string | undefined;
 
   try {

@@ -64,13 +64,16 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
 
   const onSubmit = (values: z.infer<typeof memberSchema>) => {
     const formData = new FormData(formRef.current!);
-    if (isEditMode) {
-      formData.append('id', member.id);
-    }
     
     startTransition(async () => {
-      const action = isEditMode ? updateMember : createMember;
-      const result = await action(formData);
+      let result;
+      if (isEditMode) {
+        formData.append('id', member.id);
+        result = await updateMember(formData);
+      } else {
+        const image = formData.get('image') as File | undefined;
+        result = await createMember(values, image);
+      }
 
       if (result.success) {
         toast({
