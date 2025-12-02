@@ -140,7 +140,7 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
             )}
           />
           <FormItem>
-            <FormLabel>Profile Picture</FormLabel>
+            <FormLabel>Profile Picture (Optional)</FormLabel>
             <FormControl>
               <ImageUpload name="image" existingImageUrl={member?.imageUrl} />
             </FormControl>
