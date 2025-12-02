@@ -177,16 +177,16 @@ export function AddMemberDialog() {
                     Add Member
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px] max-h-[80vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Add New Member</DialogTitle>
                     <DialogDescription>
                         Fill in the details to add a new member to the group.
                     </DialogDescription>
                 </DialogHeader>
-                <ScrollArea className="max-h-[70vh] p-4">
+                <div className="p-4">
                   <MemberForm onFormSubmit={() => setOpen(false)} />
-                </ScrollArea>
+                </div>
             </DialogContent>
         </Dialog>
     )
@@ -202,16 +202,16 @@ export function EditMemberDialog({ member }: { member: Member }) {
                     Edit
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px]">
+            <DialogContent className="sm:max-w-[425px] max-h-[80vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Edit Member</DialogTitle>
                     <DialogDescription>
                         Update the details for {member.name}.
                     </DialogDescription>
                 </DialogHeader>
-                <ScrollArea className="max-h-[70vh] p-4">
+                <div className="p-4">
                   <MemberForm member={member} onFormSubmit={() => setOpen(false)} />
-                </ScrollArea>
+                </div>
             </DialogContent>
         </Dialog>
     )
