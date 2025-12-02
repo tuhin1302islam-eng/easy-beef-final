@@ -38,7 +38,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Dashboard">
                 <Link href="/admin">
                   <Home />
-                  <span className="md:inline-block hidden">Dashboard</span>
+                  <span>Dashboard</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -46,7 +46,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Members">
                 <Link href="/admin/members">
                   <Users />
-                  <span className="md:inline-block hidden">Members</span>
+                  <span>Members</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -54,7 +54,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Payments">
                 <Link href="/admin/payments">
                   <CreditCard />
-                  <span className="md:inline-block hidden">Payments</span>
+                  <span>Payments</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -62,7 +62,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Expenses">
                 <Link href="/admin/expenses">
                   <TrendingDown />
-                  <span className="md:inline-block hidden">Expenses</span>
+                  <span>Expenses</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
