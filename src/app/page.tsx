@@ -45,7 +45,7 @@ export default async function Home() {
       <main className="flex flex-1 flex-col gap-4 p-4 md:gap-8 md:p-8">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">Welcome to Easy Beef</h1>
-          <p className="text-muted-foreground">The easiest way to manage beef for EID festival</p>
+          <p className="text-muted-foreground font-semibold">The easiest way to manage beef for EID festival</p>
         </div>
         <HomeSummaryCards
           totalPayments={totalCompletedPayments}
