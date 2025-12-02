@@ -27,46 +27,46 @@ export default function AdminLayoutContent({ children }: { children: React.React
   return (
     <SidebarProvider>
       <Sidebar collapsible="offcanvas">
-        <SidebarHeader>
-          <div className="flex items-center gap-2 p-2">
-            <Logo />
-          </div>
-        </SidebarHeader>
         <SidebarContent>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Dashboard">
-                <Link href="/admin">
-                  <Home />
-                  <span>Dashboard</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Members">
-                <Link href="/admin/members">
-                  <Users />
-                  <span>Members</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Payments">
-                <Link href="/admin/payments">
-                  <CreditCard />
-                  <span>Payments</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton asChild tooltip="Expenses">
-                <Link href="/admin/expenses">
-                  <TrendingDown />
-                  <span>Expenses</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+            <SidebarHeader>
+            <div className="flex items-center gap-2 p-2">
+                <Logo />
+            </div>
+            </SidebarHeader>
+            <SidebarMenu>
+                <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Dashboard">
+                    <Link href="/admin">
+                    <Home />
+                    <span>Dashboard</span>
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Members">
+                    <Link href="/admin/members">
+                    <Users />
+                    <span>Members</span>
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Payments">
+                    <Link href="/admin/payments">
+                    <CreditCard />
+                    <span>Payments</span>
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                <SidebarMenuButton asChild tooltip="Expenses">
+                    <Link href="/admin/expenses">
+                    <TrendingDown />
+                    <span>Expenses</span>
+                    </Link>
+                </SidebarMenuButton>
+                </SidebarMenuItem>
+            </SidebarMenu>
         </SidebarContent>
       </Sidebar>
       <SidebarInset>

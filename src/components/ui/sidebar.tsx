@@ -184,16 +184,7 @@ const Sidebar = React.forwardRef<
     if (isMobile && collapsible === 'offcanvas') {
       return (
         <Sheet open={open} onOpenChange={setOpen}>
-            <SheetContent
-                data-sidebar="sidebar"
-                data-mobile="true"
-                className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground border-sidebar-border"
-                style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
-                side={side}
-            >
-                <SheetTitle className="sr-only">Admin Menu</SheetTitle>
-                <div className="flex h-full w-full flex-col">{children}</div>
-            </SheetContent>
+           {children}
         </Sheet>
       )
     }
@@ -247,42 +238,42 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, children, ...props }, ref) => {
-  const { isMobile, toggleSidebar } = useSidebar()
-
-  if (isMobile) {
-    return (
-        <SheetTrigger asChild>
-            <Button
-                ref={ref}
-                data-sidebar="trigger"
-                variant="ghost"
-                size="icon"
-                className={cn(className)}
-                {...props}
-            >
-                <PanelLeft />
-                <span className="sr-only">Toggle Sidebar</span>
-            </Button>
-        </SheetTrigger>
-    )
-  }
+  const { isMobile, toggleSidebar, open } = useSidebar()
+  const Comp = isMobile ? SheetTrigger : Button;
 
   return (
-    <Button
+    <Comp
       ref={ref}
+      asChild={isMobile}
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      className={cn(className)}
+      className={cn("md:flex", className)}
       onClick={(event) => {
         onClick?.(event)
-        toggleSidebar()
+        if (!isMobile) {
+          toggleSidebar()
+        }
       }}
       {...props}
     >
-      <PanelLeft />
-      <span className="sr-only">Toggle Sidebar</span>
-    </Button>
+      {isMobile ? 
+        <Button
+            data-sidebar="trigger"
+            variant="ghost"
+            size="icon"
+            className={cn(className)}
+        >
+            <PanelLeft />
+            <span className="sr-only">Toggle Sidebar</span>
+        </Button>
+      : 
+        <>
+            <PanelLeft />
+            <span className="sr-only">Toggle Sidebar</span>
+        </>
+      }
+    </Comp>
   )
 })
 SidebarTrigger.displayName = "SidebarTrigger"
@@ -400,7 +391,22 @@ SidebarSeparator.displayName = "SidebarSeparator"
 const SidebarContent = React.forwardRef<
   HTMLDivElement,
   React.ComponentProps<"div">
->(({ className, ...props }, ref) => {
+>(({ className, children, ...props }, ref) => {
+  const { isMobile } = useSidebar();
+  if (isMobile) {
+    return (
+        <SheetContent
+            data-sidebar="sidebar"
+            data-mobile="true"
+            className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground border-sidebar-border"
+            style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
+            side="left"
+        >
+            <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+            <div ref={ref} className="flex h-full w-full flex-col">{children}</div>
+        </SheetContent>
+    )
+  }
   return (
     <div
       ref={ref}
@@ -410,7 +416,9 @@ const SidebarContent = React.forwardRef<
         className
       )}
       {...props}
-    />
+    >
+        {children}
+    </div>
   )
 })
 SidebarContent.displayName = "SidebarContent"
