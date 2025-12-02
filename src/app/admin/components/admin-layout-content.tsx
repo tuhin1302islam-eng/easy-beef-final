@@ -18,10 +18,10 @@ import { PasswordDialog } from '../password-dialog';
 import { Logo } from '@/components/logo';
 
 export default function AdminLayoutContent({ children }: { children: React.ReactNode }) {
-  const { isAuthenticated, checkAuth } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
-    return <PasswordDialog onAuthenticated={checkAuth} />;
+    return <PasswordDialog onAuthenticated={() => {}} />;
   }
 
   return (

@@ -4,11 +4,8 @@ import React, { createContext, useContext, useState, useEffect, useCallback } fr
 import { verifyPassword } from '@/lib/actions';
 import { useToast } from '@/hooks/use-toast';
 
-const AUTH_KEY = 'easy-beef-auth';
-
 interface AuthContextType {
   isAuthenticated: boolean;
-  checkAuth: () => void;
   login: (password: string) => Promise<boolean>;
   logout: () => void;
 }
@@ -28,31 +25,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
   const { toast } = useToast();
 
-  const checkAuth = useCallback(() => {
-    setIsLoading(true);
-    try {
-      const authStatus = sessionStorage.getItem(AUTH_KEY);
-      const isAuthed = authStatus === 'true';
-      setIsAuthenticated(isAuthed);
-    } catch (error) {
-        // sessionStorage is not available on the server
-        setIsAuthenticated(false);
-    }
+  useEffect(() => {
+    // We start with not authenticated and loading false.
+    setIsAuthenticated(false);
     setIsLoading(false);
   }, []);
-
-  useEffect(() => {
-    checkAuth();
-  }, [checkAuth]);
 
   const login = async (password: string) => {
     const result = await verifyPassword(password);
     if (result.success) {
-      try {
-        sessionStorage.setItem(AUTH_KEY, 'true');
-      } catch (error) {
-        // sessionStorage is not available
-      }
       setIsAuthenticated(true);
       toast({ title: "Success", description: "Access granted." });
       return true;
@@ -63,15 +44,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = () => {
-    try {
-      sessionStorage.removeItem(AUTH_KEY);
-    } catch (error) {
-       // sessionStorage is not available
-    }
     setIsAuthenticated(false);
   };
   
-  const value = { isAuthenticated, checkAuth, login, logout };
+  const value = { isAuthenticated, login, logout };
 
   if (isLoading) {
       return (

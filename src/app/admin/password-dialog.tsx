@@ -25,6 +25,7 @@ export function PasswordDialog({ onAuthenticated }: { onAuthenticated: () => voi
     setIsSubmitting(true);
     const success = await login(password);
     if (success) {
+        // onAuthenticated is not strictly needed anymore, but we keep the prop for API consistency
         onAuthenticated();
     }
     setIsSubmitting(false);
