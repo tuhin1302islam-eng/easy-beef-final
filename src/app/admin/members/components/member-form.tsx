@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useTransition, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -34,23 +34,24 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { UserPlus, Pencil } from 'lucide-react';
+import { ImageUpload } from './image-upload';
 
 const memberSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(['admin', 'member']),
-  imageUrl: z.string().url('Invalid URL.').optional().or(z.literal('')),
 });
 
 type MemberFormProps = {
   member?: Member;
+  onFormSubmit: () => void;
 };
 
-export function MemberForm({ member }: MemberFormProps) {
-  const [open, setOpen] = useState(false);
+function MemberForm({ member, onFormSubmit }: MemberFormProps) {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
   const isEditMode = !!member;
+  const formRef = useRef<HTMLFormElement>(null);
 
   const form = useForm<z.infer<typeof memberSchema>>({
     resolver: zodResolver(memberSchema),
@@ -58,21 +59,25 @@ export function MemberForm({ member }: MemberFormProps) {
       name: member?.name ?? '',
       email: member?.email ?? '',
       role: member?.role ?? 'member',
-      imageUrl: member?.imageUrl ?? '',
     },
   });
 
   const onSubmit = (values: z.infer<typeof memberSchema>) => {
+    const formData = new FormData(formRef.current!);
+    if (isEditMode) {
+      formData.append('id', member.id);
+    }
+    
     startTransition(async () => {
       const action = isEditMode ? updateMember : createMember;
-      const result = await action(isEditMode ? { ...values, id: member.id } : values);
+      const result = await action(formData);
 
       if (result.success) {
         toast({
           title: 'Success',
           description: `Member ${isEditMode ? 'updated' : 'created'} successfully.`,
         });
-        setOpen(false);
+        onFormSubmit();
         form.reset();
       } else {
         toast({
@@ -86,7 +91,7 @@ export function MemberForm({ member }: MemberFormProps) {
 
   return (
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
           <FormField
             control={form.control}
             name="name"
@@ -134,21 +139,15 @@ export function MemberForm({ member }: MemberFormProps) {
               </FormItem>
             )}
           />
-          <FormField
-            control={form.control}
-            name="imageUrl"
-            render={({ field }) => (
-              <FormItem>
-                <FormLabel>Profile Picture URL (Optional)</FormLabel>
-                <FormControl>
-                  <Input placeholder="https://example.com/image.png" {...field} />
-                </FormControl>
-                <FormMessage />
-              </FormItem>
-            )}
-          />
+          <FormItem>
+            <FormLabel>Profile Picture</FormLabel>
+            <FormControl>
+              <ImageUpload name="image" existingImageUrl={member?.imageUrl} />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
           <DialogFooter>
-            <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
+            <Button variant="ghost" type="button" onClick={onFormSubmit}>Cancel</Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? 'Saving...' : 'Save Member'}
             </Button>
@@ -160,8 +159,9 @@ export function MemberForm({ member }: MemberFormProps) {
 
 
 export function AddMemberDialog() {
+    const [open, setOpen] = useState(false);
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button>
                     <UserPlus className="mr-2 h-4 w-4" />
@@ -175,15 +175,16 @@ export function AddMemberDialog() {
                         Fill in the details to add a new member to the group.
                     </DialogDescription>
                 </DialogHeader>
-                <MemberForm />
+                <MemberForm onFormSubmit={() => setOpen(false)} />
             </DialogContent>
         </Dialog>
     )
 }
 
 export function EditMemberDialog({ member }: { member: Member }) {
+    const [open, setOpen] = useState(false);
     return (
-        <Dialog>
+        <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
                 <Button variant="ghost" size="sm" className="w-full justify-start p-2 h-auto">
                     <Pencil className="mr-2 h-4 w-4" />
@@ -197,7 +198,7 @@ export function EditMemberDialog({ member }: { member: Member }) {
                         Update the details for {member.name}.
                     </DialogDescription>
                 </DialogHeader>
-                <MemberForm member={member} />
+                <MemberForm member={member} onFormSubmit={() => setOpen(false)} />
             </DialogContent>
         </Dialog>
     )

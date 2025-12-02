@@ -5,8 +5,8 @@ import path from 'path';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { Member, Payment, Expense } from './definitions';
-import { getPaymentsByMemberId as dataGetPaymentsByMemberId } from './data';
-
+import { getPaymentsByMemberId as dataGetPaymentsByMemberId, getMembers as dataGetMembers } from './data';
+import { writeFile } from 'fs/promises';
 
 const dataPath = path.join(process.cwd(), 'src', 'data');
 
@@ -40,27 +40,60 @@ export async function verifyPassword(password: string): Promise<{success: boolea
 
 // --- Member Actions ---
 const memberSchema = z.object({
-  name: z.string().min(2),
-  email: z.string().email(),
+  name: z.string().min(2, 'Name must be at least 2 characters.'),
+  email: z.string().email('Invalid email address.'),
   role: z.enum(['admin', 'member']),
-  imageUrl: z.string().url().optional().or(z.literal('')),
 });
 
-export async function createMember(data: unknown) {
-  const validation = memberSchema.safeParse(data);
+async function handleImageUpload(image: File | undefined): Promise<string | undefined> {
+  if (!image) return undefined;
+
+  const bytes = await image.arrayBuffer();
+  const buffer = Buffer.from(bytes);
+  
+  const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'members');
+  await fs.mkdir(uploadsDir, { recursive: true });
+
+  const imageName = `${Date.now()}-${image.name}`;
+  const imagePath = path.join(uploadsDir, imageName);
+  
+  await writeFile(imagePath, buffer);
+  
+  return `/uploads/members/${imageName}`;
+}
+
+export async function createMember(formData: FormData) {
+  const rawData = {
+    name: formData.get('name'),
+    email: formData.get('email'),
+    role: formData.get('role'),
+  };
+  const image = formData.get('image') as File | undefined;
+  
+  const validation = memberSchema.safeParse(rawData);
   if (!validation.success) {
     return { success: false, message: 'Invalid member data.' };
   }
 
-  const members = await readData<Member>('members.json');
+  const members = await dataGetMembers();
   if (members.some(m => m.email === validation.data.email)) {
     return { success: false, message: 'A member with this email already exists.' };
+  }
+
+  let imageUrl: string | undefined;
+  if (image && image.size > 0) {
+      try {
+        imageUrl = await handleImageUpload(image);
+      } catch (error) {
+        return { success: false, message: 'Failed to upload image.' };
+      }
   }
   
   const newMember: Member = {
     id: `member-${Date.now()}`,
     ...validation.data,
     joinDate: new Date().toISOString(),
+    imageUrl: imageUrl,
   };
 
   members.push(newMember);
@@ -75,21 +108,43 @@ const updateMemberSchema = memberSchema.extend({
   id: z.string(),
 });
 
-export async function updateMember(data: unknown) {
-  const validation = updateMemberSchema.safeParse(data);
+export async function updateMember(formData: FormData) {
+  const rawData = {
+    id: formData.get('id'),
+    name: formData.get('name'),
+    email: formData.get('email'),
+    role: formData.get('role'),
+  };
+  const image = formData.get('image') as File | undefined;
+
+  const validation = updateMemberSchema.safeParse(rawData);
   if (!validation.success) {
     return { success: false, message: 'Invalid member data.' };
   }
   
   const { id, ...updateData } = validation.data;
-  const members = await readData<Member>('members.json');
+  const members = await dataGetMembers();
   const memberIndex = members.findIndex((m) => m.id === id);
 
   if (memberIndex === -1) {
     return { success: false, message: 'Member not found.' };
   }
   
-  members[memberIndex] = { ...members[memberIndex], ...updateData };
+  let imageUrl: string | undefined = members[memberIndex].imageUrl;
+  if (image && image.size > 0) {
+      try {
+        // Here you might want to delete the old image
+        imageUrl = await handleImageUpload(image);
+      } catch (error) {
+        return { success: false, message: 'Failed to upload image.' };
+      }
+  }
+
+  members[memberIndex] = { 
+      ...members[memberIndex], 
+      ...updateData,
+      imageUrl: imageUrl
+  };
   await writeData('members.json', members);
   
   revalidatePath('/admin/members');
@@ -98,14 +153,26 @@ export async function updateMember(data: unknown) {
   return { success: true, message: 'Member updated successfully.' };
 }
 
+
 export async function deleteMember(id: string) {
     if (!id) return { success: false, message: "Invalid ID" };
     
     const members = await readData<Member>('members.json');
+    const memberToDelete = members.find(m => m.id === id);
     const filteredMembers = members.filter(m => m.id !== id);
     if (members.length === filteredMembers.length) {
         return { success: false, message: "Member not found" };
     }
+    
+    if (memberToDelete?.imageUrl) {
+        try {
+            const imagePath = path.join(process.cwd(), 'public', memberToDelete.imageUrl);
+            await fs.unlink(imagePath);
+        } catch (error) {
+            console.error('Failed to delete member image:', error);
+        }
+    }
+
     await writeData('members.json', filteredMembers);
     
     const payments = await readData<Payment>('payments.json');

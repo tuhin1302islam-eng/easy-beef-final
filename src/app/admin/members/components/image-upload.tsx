@@ -1,0 +1,57 @@
+'use client';
+
+import { useState, ChangeEvent } from 'react';
+import Image from 'next/image';
+import { Input } from '@/components/ui/input';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { User, Upload } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+interface ImageUploadProps {
+  name: string;
+  existingImageUrl?: string | null;
+}
+
+export function ImageUpload({ name, existingImageUrl }: ImageUploadProps) {
+  const [preview, setPreview] = useState<string | null>(existingImageUrl || null);
+  const [fileName, setFileName] = useState<string>('');
+
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setFileName(file.name);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  return (
+    <div className="flex flex-col items-center gap-4">
+      <Avatar className="h-32 w-32 border-2 border-dashed">
+        <AvatarImage src={preview || undefined} alt="Profile preview" className="object-cover" />
+        <AvatarFallback className="bg-muted">
+          <User className="h-16 w-16 text-muted-foreground" />
+        </AvatarFallback>
+      </Avatar>
+      <Input
+        id={name}
+        name={name}
+        type="file"
+        className="hidden"
+        onChange={handleFileChange}
+        accept="image/png, image/jpeg, image/gif"
+      />
+      <label htmlFor={name} className="cursor-pointer">
+        <Button asChild variant="outline">
+          <div className="flex items-center gap-2">
+            <Upload className="h-4 w-4" />
+            <span>{fileName || 'Choose an image'}</span>
+          </div>
+        </Button>
+      </label>
+    </div>
+  );
+}
