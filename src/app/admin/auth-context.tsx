@@ -29,12 +29,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const { toast } = useToast();
 
   const checkAuth = useCallback(() => {
+    setIsLoading(true);
     try {
       const authStatus = sessionStorage.getItem(AUTH_KEY);
       const isAuthed = authStatus === 'true';
       setIsAuthenticated(isAuthed);
     } catch (error) {
-        // sessionStorage is not available
+        // sessionStorage is not available on the server
         setIsAuthenticated(false);
     }
     setIsLoading(false);
