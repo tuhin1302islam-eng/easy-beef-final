@@ -180,7 +180,7 @@ const Sidebar = React.forwardRef<
         </div>
       )
     }
-
+    
     if (isMobile && collapsible === 'offcanvas') {
       return (
         <Sheet open={open} onOpenChange={setOpen}>
@@ -246,29 +246,43 @@ Sidebar.displayName = "Sidebar"
 const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
->(({ className, onClick, ...props }, ref) => {
+>(({ className, onClick, children, ...props }, ref) => {
   const { isMobile, toggleSidebar } = useSidebar()
-  const Comp = isMobile ? SheetTrigger : Button
+
+  if (isMobile) {
+    return (
+        <SheetTrigger asChild>
+            <Button
+                ref={ref}
+                data-sidebar="trigger"
+                variant="ghost"
+                size="icon"
+                className={cn(className)}
+                {...props}
+            >
+                <PanelLeft />
+                <span className="sr-only">Toggle Sidebar</span>
+            </Button>
+        </SheetTrigger>
+    )
+  }
 
   return (
-    <Comp
+    <Button
       ref={ref}
-      asChild={isMobile}
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
-        if (!isMobile) {
-            toggleSidebar()
-        }
+        toggleSidebar()
       }}
       {...props}
     >
       <PanelLeft />
       <span className="sr-only">Toggle Sidebar</span>
-    </Comp>
+    </Button>
   )
 })
 SidebarTrigger.displayName = "SidebarTrigger"
