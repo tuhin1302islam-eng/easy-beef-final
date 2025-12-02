@@ -237,49 +237,29 @@ Sidebar.displayName = "Sidebar"
 const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
->(({ className, onClick, children, ...props }, ref) => {
-  const { isMobile, toggleSidebar, open } = useSidebar();
-  const Comp = isMobile ? SheetTrigger : 'div';
+>(({ className, onClick, ...props }, ref) => {
+  const { isMobile, toggleSidebar } = useSidebar();
   
-  if (isMobile) {
-      return (
-          <SheetTrigger asChild>
-              <Button
-                  ref={ref}
-                  variant="ghost"
-                  size="icon"
-                  className={cn("md:hidden", className)}
-                  onClick={(event) => {
-                      onClick?.(event);
-                  }}
-                  {...props}
-              >
-                  <PanelLeft />
-                  <span className="sr-only">Toggle Sidebar</span>
-              </Button>
-          </SheetTrigger>
-      );
-  }
+  const Comp = isMobile ? SheetTrigger : Button;
 
   return (
-    <Button
-      ref={ref}
-      data-sidebar="trigger"
-      variant="ghost"
-      size="icon"
-      className={cn("hidden md:flex", className)}
-      onClick={(event) => {
-        onClick?.(event)
-        if (!isMobile) {
-          toggleSidebar()
-        }
-      }}
-      {...props}
-    >
-      <PanelLeft />
-      <span className="sr-only">Toggle Sidebar</span>
-    </Button>
-  )
+      <Comp
+          ref={ref}
+          variant="ghost"
+          size="icon"
+          className={cn(isMobile ? "" : "hidden md:flex", className)}
+          onClick={(event) => {
+              onClick?.(event);
+              if (!isMobile) {
+                toggleSidebar();
+              }
+          }}
+          {...props}
+      >
+          <PanelLeft />
+          <span className="sr-only">Toggle Sidebar</span>
+      </Comp>
+  );
 })
 SidebarTrigger.displayName = "SidebarTrigger"
 
