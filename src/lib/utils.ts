@@ -1,5 +1,6 @@
 import { clsx, type ClassValue } from "clsx"
 import { twMerge } from "tailwind-merge"
+import { formatInTimeZone } from 'date-fns-tz';
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
@@ -17,11 +18,9 @@ export function formatCurrency(amount: number) {
 export function formatDate(dateString: string) {
     if (!dateString) return "N/A";
     try {
-        return new Date(dateString).toLocaleDateString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-        });
+        const date = new Date(dateString);
+        // Always format in UTC to prevent timezone shifts between server and client
+        return formatInTimeZone(date, 'UTC', 'dd MMM yyyy');
     } catch (e) {
         return "Invalid Date";
     }
@@ -30,14 +29,9 @@ export function formatDate(dateString: string) {
 export function formatDateTime(dateString: string) {
     if (!dateString) return "N/A";
     try {
-        return new Date(dateString).toLocaleString('en-GB', {
-            day: '2-digit',
-            month: 'short',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true
-        });
+        const date = new Date(dateString);
+        // Always format in UTC to prevent timezone shifts
+        return formatInTimeZone(date, 'UTC', 'dd MMM yyyy, hh:mm a');
     } catch(e) {
         return "Invalid Date";
     }
