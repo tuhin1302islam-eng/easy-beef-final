@@ -54,7 +54,7 @@ export function PaymentHistoryDialog({ member }: { member: Member }) {
             View Details
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-3xl">
+      <DialogContent className="sm:max-w-3xl">
         <DialogHeader>
           <div className="flex items-center gap-4">
             <Avatar>

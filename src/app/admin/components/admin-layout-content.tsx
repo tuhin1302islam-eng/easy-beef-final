@@ -38,7 +38,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Dashboard">
                 <Link href="/admin">
                   <Home />
-                  <span>Dashboard</span>
+                  <span className="md:inline-block hidden">Dashboard</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -46,7 +46,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Members">
                 <Link href="/admin/members">
                   <Users />
-                  <span>Members</span>
+                  <span className="md:inline-block hidden">Members</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -54,7 +54,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Payments">
                 <Link href="/admin/payments">
                   <CreditCard />
-                  <span>Payments</span>
+                  <span className="md:inline-block hidden">Payments</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -62,7 +62,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Expenses">
                 <Link href="/admin/expenses">
                   <TrendingDown />
-                  <span>Expenses</span>
+                  <span className="md:inline-block hidden">Expenses</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -71,7 +71,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-          <SidebarTrigger />
+          <SidebarTrigger className="md:hidden" />
           <div className="flex-1">{/* Can add breadcrumbs here later */}</div>
         </header>
         <main className="flex-1 p-4 sm:px-6 sm:py-0">{children}</main>

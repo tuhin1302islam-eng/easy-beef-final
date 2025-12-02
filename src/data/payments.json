@@ -8,58 +8,10 @@
     "status": "Completed"
   },
   {
-    "id": "payment-2",
-    "memberId": "member-2",
-    "amount": 50,
-    "timestamp": "2024-05-02T11:00:00.000Z",
-    "paymentMethod": "Bank Transfer",
-    "status": "Completed"
-  },
-  {
-    "id": "payment-3",
-    "memberId": "member-3",
-    "amount": 50,
-    "timestamp": "2024-05-03T12:00:00.000Z",
-    "paymentMethod": "Cash",
-    "status": "Completed"
-  },
-  {
-    "id": "payment-4",
-    "memberId": "member-4",
-    "amount": 50,
-    "timestamp": "2024-05-04T13:00:00.000Z",
-    "paymentMethod": "bKash",
-    "status": "Completed"
-  },
-  {
     "id": "payment-5",
     "memberId": "member-1",
     "amount": 50,
     "timestamp": "2024-06-01T10:00:00.000Z",
-    "paymentMethod": "bKash",
-    "status": "Completed"
-  },
-  {
-    "id": "payment-6",
-    "memberId": "member-2",
-    "amount": 50,
-    "timestamp": "2024-06-02T11:00:00.000Z",
-    "paymentMethod": "Bank Transfer",
-    "status": "Failed"
-  },
-  {
-    "id": "payment-7",
-    "memberId": "member-2",
-    "amount": 50,
-    "timestamp": "2024-06-03T11:00:00.000Z",
-    "paymentMethod": "Bank Transfer",
-    "status": "Completed"
-  },
-  {
-    "id": "payment-8",
-    "memberId": "member-4",
-    "amount": 50,
-    "timestamp": "2024-06-04T13:00:00.000Z",
     "paymentMethod": "bKash",
     "status": "Completed"
   },
@@ -84,7 +36,7 @@
     "memberId": "member-1",
     "amount": 600,
     "paymentMethod": "Cash",
-    "status": "Completed",
+    "status": "Pending",
     "timestamp": "2025-12-02T08:45:25.489Z"
   },
   {
