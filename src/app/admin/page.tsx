@@ -27,7 +27,7 @@ export default async function AdminDashboardPage() {
     const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Dashboard">
         <AddPaymentDialog members={members} />
       </PageHeader>

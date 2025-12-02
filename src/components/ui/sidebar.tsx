@@ -184,16 +184,11 @@ const Sidebar = React.forwardRef<
     if (isMobile && collapsible === 'offcanvas') {
       return (
         <Sheet open={open} onOpenChange={setOpen}>
-            {/* The trigger is rendered separately, this just holds the content */}
             <SheetContent
                 data-sidebar="sidebar"
                 data-mobile="true"
-                className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground"
-                style={
-                {
-                    "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-                } as React.CSSProperties
-                }
+                className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground border-sidebar-border"
+                style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
                 side={side}
             >
                 <SheetTitle className="sr-only">Admin Menu</SheetTitle>
@@ -232,7 +227,7 @@ const Sidebar = React.forwardRef<
             variant === "floating" || variant === "inset"
               ? "p-2 group-data-[collapsible=icon]:w-[calc(var(--sidebar-width-icon)_+_theme(spacing.4)_+2px)]"
               : "group-data-[collapsible=icon]:w-[--sidebar-width-icon] group-data-[side=left]:border-r group-data-[side=right]:border-l",
-            className
+            "border-sidebar-border"
           )}
         >
           <div
@@ -262,7 +257,7 @@ const SidebarTrigger = React.forwardRef<
       data-sidebar="trigger"
       variant="ghost"
       size="icon"
-      className={cn(className, !isMobile && "md:flex", isMobile && "md:hidden" )}
+      className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
         if (!isMobile) {
@@ -397,7 +392,7 @@ const SidebarContent = React.forwardRef<
       ref={ref}
       data-sidebar="content"
       className={cn(
-        "flex min-h-0 flex-1 flex-col gap-2 overflow-auto group-data-[collapsible=icon]:overflow-hidden",
+        "flex min-h-0 flex-1 flex-col gap-2 overflow-auto p-2 group-data-[collapsible=icon]:overflow-hidden",
         className
       )}
       {...props}
@@ -414,7 +409,7 @@ const SidebarGroup = React.forwardRef<
     <div
       ref={ref}
       data-sidebar="group"
-      className={cn("relative flex w-full min-w-0 flex-col p-2", className)}
+      className={cn("relative flex w-full min-w-0 flex-col", className)}
       {...props}
     />
   )

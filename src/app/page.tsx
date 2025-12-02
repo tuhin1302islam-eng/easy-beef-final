@@ -38,13 +38,13 @@ export default async function Home() {
         <Button asChild variant="outline">
           <Link href="/admin">
             <ShieldCheck className="mr-2 h-4 w-4" />
-            Admin View
+            Admin
           </Link>
         </Button>
       </header>
-      <main className="flex flex-1 flex-col gap-4 p-2 md:gap-8 md:p-8">
-        <div className="text-center">
-          <h1 className="text-3xl font-bold tracking-tight">Welcome to Easy Beef</h1>
+      <main className="flex flex-1 flex-col gap-6 p-4 md:gap-8 md:p-8">
+        <div className="text-center space-y-1">
+          <h1 className="text-2xl md:text-3xl font-bold tracking-tight">Welcome to Easy Beef</h1>
           <p className="text-muted-foreground font-semibold">The easiest way to manage beef for EID festival</p>
         </div>
         <HomeSummaryCards
@@ -52,8 +52,8 @@ export default async function Home() {
           totalExpenses={totalExpenses}
           remainingBalance={remainingBalance}
         />
-        <div className="grid gap-4">
-          <h2 className="text-xl font-semibold">All Payments</h2>
+        <div>
+          <h2 className="text-xl font-semibold mb-4">All Payments</h2>
           <PublicPaymentsTable memberSummaries={memberSummaries} />
         </div>
       </main>

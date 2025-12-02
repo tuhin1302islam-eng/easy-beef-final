@@ -17,8 +17,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("dark", inter.variable)} style={{ colorScheme: 'dark' }} suppressHydrationWarning>
-      <body className="font-body antialiased">
+    <html lang="en" className={cn("dark font-body", inter.variable)} style={{ colorScheme: 'dark' }} suppressHydrationWarning>
+      <body>
         {children}
         <Toaster />
       </body>
