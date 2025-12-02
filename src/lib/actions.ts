@@ -46,7 +46,7 @@ const memberSchema = z.object({
 });
 
 async function handleImageUpload(image: File | undefined): Promise<string | undefined> {
-  if (!image) return undefined;
+  if (!image || image.size === 0) return undefined;
 
   const bytes = await image.arrayBuffer();
   const buffer = Buffer.from(bytes);
@@ -68,11 +68,12 @@ export async function createMember(formData: FormData) {
     email: formData.get('email'),
     role: formData.get('role'),
   };
-  const image = formData.get('image') as File | undefined;
   
   const validation = memberSchema.safeParse(rawData);
+
   if (!validation.success) {
-    return { success: false, message: 'Invalid member data.' };
+    console.error(validation.error.flatten().fieldErrors);
+    return { success: false, message: 'Invalid member data. Please check the fields.' };
   }
 
   const members = await dataGetMembers();
@@ -80,13 +81,14 @@ export async function createMember(formData: FormData) {
     return { success: false, message: 'A member with this email already exists.' };
   }
 
+  const image = formData.get('image') as File | undefined;
   let imageUrl: string | undefined;
-  if (image && image.size > 0) {
-      try {
-        imageUrl = await handleImageUpload(image);
-      } catch (error) {
-        return { success: false, message: 'Failed to upload image.' };
-      }
+
+  try {
+    imageUrl = await handleImageUpload(image);
+  } catch (error) {
+    console.error('Image upload failed:', error);
+    return { success: false, message: 'Failed to upload image.' };
   }
   
   const newMember: Member = {
@@ -100,6 +102,7 @@ export async function createMember(formData: FormData) {
   await writeData('members.json', members);
 
   revalidatePath('/admin/members');
+  revalidatePath('/admin');
   revalidatePath('/');
   return { success: true, message: 'Member created successfully.' };
 }
