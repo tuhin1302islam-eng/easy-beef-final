@@ -14,7 +14,7 @@ import {
   DialogTitle,
   DialogTrigger,
   DialogFooter,
-  DialogDescription
+  DialogDescription,
 } from '@/components/ui/dialog';
 import {
   Form,
@@ -89,6 +89,11 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
     });
   };
 
+  const handleCancel = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
+    onFormSubmit();
+  }
+
   return (
       <Form {...form}>
         <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
@@ -147,7 +152,7 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
             <FormMessage />
           </FormItem>
           <DialogFooter>
-            <Button variant="ghost" type="button" onClick={onFormSubmit}>Cancel</Button>
+            <Button variant="ghost" type="button" onClick={handleCancel}>Cancel</Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? 'Saving...' : 'Save Member'}
             </Button>
