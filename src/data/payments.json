@@ -61,7 +61,7 @@
     "amount": 50,
     "timestamp": "2024-06-04T13:00:00.000Z",
     "paymentMethod": "bKash",
-    "status": "Pending"
+    "status": "Completed"
   },
   {
     "id": "payment-1764663889828",
