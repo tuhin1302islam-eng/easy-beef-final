@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -30,17 +30,20 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function PaymentHistoryDialog({ member }: { member: Member }) {
   const [payments, setPayments] = useState<Payment[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, startTransition] = useTransition();
   const [isOpen, setIsOpen] = useState(false);
 
+  const fetchPayments = () => {
+    startTransition(async () => {
+      const data = await getPaymentsByMemberId(member.id);
+      const sortedData = data.sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+      setPayments(sortedData);
+    });
+  };
+  
   useEffect(() => {
     if (isOpen) {
-      setIsLoading(true);
-      getPaymentsByMemberId(member.id).then((data) => {
-        const sortedData = data.sort((a,b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
-        setPayments(sortedData);
-        setIsLoading(false);
-      });
+      fetchPayments();
     }
   }, [isOpen, member.id]);
 
