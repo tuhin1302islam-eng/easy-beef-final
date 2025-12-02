@@ -26,7 +26,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
 
   return (
     <SidebarProvider>
-      <Sidebar collapsible="icon">
+      <Sidebar collapsible="offcanvas">
         <SidebarHeader>
           <div className="flex items-center gap-2 p-2">
             <Logo />
@@ -38,7 +38,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Dashboard">
                 <Link href="/admin">
                   <Home />
-                  <span className="inline">Dashboard</span>
+                  <span>Dashboard</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -46,7 +46,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Members">
                 <Link href="/admin/members">
                   <Users />
-                  <span className="inline">Members</span>
+                  <span>Members</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -54,7 +54,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Payments">
                 <Link href="/admin/payments">
                   <CreditCard />
-                  <span className="inline">Payments</span>
+                  <span>Payments</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
@@ -62,7 +62,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
               <SidebarMenuButton asChild tooltip="Expenses">
                 <Link href="/admin/expenses">
                   <TrendingDown />
-                  <span className="inline">Expenses</span>
+                  <span>Expenses</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
