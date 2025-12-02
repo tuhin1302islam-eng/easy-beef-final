@@ -21,11 +21,10 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Eye, Loader2, Trash2 } from 'lucide-react';
 import type { Member, Payment } from '@/lib/definitions';
-import { getPaymentsByMemberId } from '@/lib/data';
+import { getPaymentsByMemberId, deletePayment } from '@/lib/actions';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { StatusBadge } from '@/components/status-badge';
 import { DeleteConfirmationDialog } from '../../components/delete-confirmation-dialog';
-import { deletePayment } from '@/lib/actions';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 export function PaymentHistoryDialog({ member }: { member: Member }) {

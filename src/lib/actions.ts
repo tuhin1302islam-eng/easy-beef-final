@@ -5,6 +5,8 @@ import path from 'path';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { Member, Payment, Expense } from './definitions';
+import { getPaymentsByMemberId as dataGetPaymentsByMemberId } from './data';
+
 
 const dataPath = path.join(process.cwd(), 'src', 'data');
 
@@ -190,6 +192,10 @@ export async function deletePayment(id: string) {
     revalidatePath('/admin/payments');
     revalidatePath('/');
     return { success: true, message: 'Payment deleted successfully.' };
+}
+
+export async function getPaymentsByMemberId(memberId: string): Promise<Payment[]> {
+    return dataGetPaymentsByMemberId(memberId);
 }
 
 

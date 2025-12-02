@@ -14,7 +14,7 @@ export default async function AdminDashboardPage() {
         getExpenses(),
       ]);
     
-    const memberSummaries = getMemberSummary(members, payments);
+    const memberSummaries = await getMemberSummary(members, payments);
 
     const totalCompletedPayments = payments
     .filter((p) => p.status === 'Completed')
