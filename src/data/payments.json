@@ -36,7 +36,7 @@
     "memberId": "member-1",
     "amount": 600,
     "paymentMethod": "Cash",
-    "status": "Pending",
+    "status": "Completed",
     "timestamp": "2025-12-02T08:45:25.489Z"
   },
   {
