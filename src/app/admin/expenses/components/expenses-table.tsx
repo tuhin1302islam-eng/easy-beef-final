@@ -21,10 +21,48 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { DeleteConfirmationDialog } from '../../components/delete-confirmation-dialog';
 import { deleteExpense } from '@/lib/actions';
+import { useIsMobile } from '@/hooks/use-mobile';
 
 export function ExpensesTable({ expenses }: { expenses: Expense[] }) {
     
+  const isMobile = useIsMobile();
   const sortedExpenses = [...expenses].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+
+  if (isMobile) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle>All Expenses</CardTitle>
+            </CardHeader>
+            <CardContent>
+                <div className="grid gap-4">
+                    {sortedExpenses.length > 0 ? (
+                        sortedExpenses.map((expense) => (
+                            <div key={expense.id} className="border p-4 rounded-lg flex justify-between items-start">
+                                <div>
+                                    <p className="font-medium">{expense.description}</p>
+                                    <p className="text-sm text-muted-foreground">{formatDate(expense.date)}</p>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  <p className="font-mono font-medium text-right">{formatCurrency(expense.amount)}</p>
+                                  <DeleteConfirmationDialog
+                                    id={expense.id}
+                                    action={deleteExpense}
+                                    itemType="expense"
+                                  />
+                                </div>
+                            </div>
+                        ))
+                    ) : (
+                        <div className="text-center py-12 text-muted-foreground">
+                            No expenses found.
+                        </div>
+                    )}
+                </div>
+            </CardContent>
+        </Card>
+    )
+  }
 
   return (
     <Card>

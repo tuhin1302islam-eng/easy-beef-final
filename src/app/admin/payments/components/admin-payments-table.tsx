@@ -27,6 +27,7 @@ import { EditPaymentDialog } from './payment-form';
 import { DeleteConfirmationDialog } from '../../components/delete-confirmation-dialog';
 import { deleteMember } from '@/lib/actions';
 import { useIsMobile } from '@/hooks/use-mobile';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export function AdminPaymentsTable({
   memberSummaries,
@@ -105,19 +106,19 @@ export function AdminPaymentsTable({
                 </div>
               
               <div className="space-y-2 text-sm">
-                 <div className="flex justify-between items-center bg-muted/50 p-2 rounded-md">
+                 <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Last Amount</span>
                     <span className="font-mono font-medium">{formatCurrency(summary.lastPayment?.amount ?? 0)}</span>
                 </div>
-                <div className="flex justify-between items-center p-2">
+                <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Last Status</span>
                     {summary.lastPayment ? <StatusBadge status={summary.lastPayment.status} /> : 'N/A'}
                 </div>
-                <div className="flex justify-between items-center bg-muted/50 p-2 rounded-md">
+                <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Last Method</span>
                     <span>{summary.lastPayment?.paymentMethod ?? 'N/A'}</span>
                 </div>
-                <div className="flex justify-between items-center p-2">
+                <div className="flex justify-between items-center">
                     <span className="text-muted-foreground">Last Date</span>
                     <span>{formatDate(summary.lastPayment?.timestamp ?? '')}</span>
                 </div>
@@ -137,35 +138,39 @@ export function AdminPaymentsTable({
           A summary of payments for each member.
         </CardDescription>
       </CardHeader>
-      <CardContent className="overflow-x-auto">
-        <div className="border rounded-md">
-          <div className="grid grid-cols-[minmax(150px,1fr)_repeat(6,minmax(100px,auto))] font-medium text-muted-foreground text-sm border-b">
-            <div className="p-4">Member</div>
-            <div className="p-4 text-right">Last Amount</div>
-            <div className="p-4 text-right">Total Paid</div>
-            <div className="p-4">Last Method</div>
-            <div className="p-4">Last Status</div>
-            <div className="p-4">Last Date</div>
-            <div className="p-4"><span className="sr-only">Actions</span></div>
-          </div>
-          <div>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Member</TableHead>
+              <TableHead className="text-right">Last Amount</TableHead>
+              <TableHead className="text-right">Total Paid</TableHead>
+              <TableHead>Last Method</TableHead>
+              <TableHead>Last Status</TableHead>
+              <TableHead>Last Date</TableHead>
+              <TableHead><span className="sr-only">Actions</span></TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {memberSummaries.map((summary) => (
-              <div key={summary.member.id} className="grid grid-cols-[minmax(150px,1fr)_repeat(6,minmax(100px,auto))] items-center border-b last:border-b-0">
-                <div className="p-4 flex items-center gap-3">
-                  <Avatar>
-                    <AvatarImage src={summary.member.imageUrl} alt={summary.member.name} />
-                    <AvatarFallback>{summary.member.name.charAt(0)}</AvatarFallback>
-                  </Avatar>
-                  <span className="font-medium truncate">{summary.member.name}</span>
-                </div>
-                <div className="p-4 text-right font-mono">{formatCurrency(summary.lastPayment?.amount ?? 0)}</div>
-                <div className="p-4 text-right font-mono">{formatCurrency(summary.totalPaid)}</div>
-                <div className="p-4">{summary.lastPayment?.paymentMethod ?? 'N/A'}</div>
-                <div className="p-4">
+              <TableRow key={summary.member.id}>
+                <TableCell>
+                  <div className="flex items-center gap-3">
+                    <Avatar>
+                      <AvatarImage src={summary.member.imageUrl} alt={summary.member.name} />
+                      <AvatarFallback>{summary.member.name.charAt(0)}</AvatarFallback>
+                    </Avatar>
+                    <span className="font-medium truncate">{summary.member.name}</span>
+                  </div>
+                </TableCell>
+                <TableCell className="text-right font-mono">{formatCurrency(summary.lastPayment?.amount ?? 0)}</TableCell>
+                <TableCell className="text-right font-mono">{formatCurrency(summary.totalPaid)}</TableCell>
+                <TableCell>{summary.lastPayment?.paymentMethod ?? 'N/A'}</TableCell>
+                <TableCell>
                   {summary.lastPayment ? <StatusBadge status={summary.lastPayment.status} /> : 'N/A'}
-                </div>
-                <div className="p-4 whitespace-nowrap">{formatDate(summary.lastPayment?.timestamp ?? '')}</div>
-                <div className="p-4">
+                </TableCell>
+                <TableCell className="whitespace-nowrap">{formatDate(summary.lastPayment?.timestamp ?? '')}</TableCell>
+                <TableCell>
                   <DropdownMenu>
                     <DropdownMenuTrigger asChild>
                       <Button aria-haspopup="true" size="icon" variant="ghost">
@@ -208,11 +213,11 @@ export function AdminPaymentsTable({
                       </DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                </div>
-              </div>
+                </TableCell>
+              </TableRow>
             ))}
-          </div>
-        </div>
+          </TableBody>
+        </Table>
       </CardContent>
     </Card>
   );
