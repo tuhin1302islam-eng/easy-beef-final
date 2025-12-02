@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Home, Users, CreditCard, TrendingDown } from 'lucide-react';
+import { Home, Users, CreditCard, TrendingDown, PanelLeft } from 'lucide-react';
 import {
   SidebarProvider,
   Sidebar,
