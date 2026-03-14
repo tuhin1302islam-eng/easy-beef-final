@@ -83,7 +83,7 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
           ? await updateMember(formData)
           : await createMember(formData);
 
-        if (result.success) {
+        if (result && result.success) {
           toast({
             title: 'Success',
             description: result.message,
@@ -93,7 +93,7 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
           toast({
             variant: 'destructive',
             title: 'Error',
-            description: result.message,
+            description: result?.message || 'Failed to process request.',
           });
         }
       } catch (error) {

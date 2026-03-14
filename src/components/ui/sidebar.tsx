@@ -184,7 +184,16 @@ const Sidebar = React.forwardRef<
     if (isMobile && collapsible === 'offcanvas') {
       return (
         <Sheet open={open} onOpenChange={setOpen}>
-           {children}
+           <SheetContent
+                data-sidebar="sidebar"
+                data-mobile="true"
+                className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground border-sidebar-border"
+                style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
+                side="left"
+            >
+                <SheetTitle className="sr-only">Admin Menu</SheetTitle>
+                <div className="flex h-full w-full flex-col">{children}</div>
+            </SheetContent>
         </Sheet>
       )
     }
@@ -238,27 +247,23 @@ const SidebarTrigger = React.forwardRef<
   React.ElementRef<typeof Button>,
   React.ComponentProps<typeof Button>
 >(({ className, onClick, ...props }, ref) => {
-  const { isMobile, toggleSidebar } = useSidebar();
+  const { toggleSidebar } = useSidebar();
   
-  const Comp = isMobile ? SheetTrigger : Button;
-
   return (
-      <Comp
+      <Button
           ref={ref}
           variant="ghost"
           size="icon"
-          className={cn(isMobile ? "" : "hidden md:flex", className)}
+          className={cn("flex", className)}
           onClick={(event) => {
               onClick?.(event);
-              if (!isMobile) {
-                toggleSidebar();
-              }
+              toggleSidebar();
           }}
           {...props}
       >
           <PanelLeft />
           <span className="sr-only">Toggle Sidebar</span>
-      </Comp>
+      </Button>
   );
 })
 SidebarTrigger.displayName = "SidebarTrigger"
@@ -379,18 +384,7 @@ const SidebarContent = React.forwardRef<
 >(({ className, children, ...props }, ref) => {
   const { isMobile } = useSidebar();
   if (isMobile) {
-    return (
-        <SheetContent
-            data-sidebar="sidebar"
-            data-mobile="true"
-            className="w-[--sidebar-width] bg-sidebar p-0 text-sidebar-foreground border-sidebar-border"
-            style={{ "--sidebar-width": SIDEBAR_WIDTH_MOBILE } as React.CSSProperties}
-            side="left"
-        >
-            <SheetTitle className="sr-only">Admin Menu</SheetTitle>
-            <div ref={ref} className="flex h-full w-full flex-col">{children}</div>
-        </SheetContent>
-    )
+    return <div ref={ref} className={cn("flex flex-1 flex-col overflow-auto p-2", className)} {...props}>{children}</div>
   }
   return (
     <div

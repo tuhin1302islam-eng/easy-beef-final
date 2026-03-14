@@ -30,7 +30,7 @@ export default function AdminLayoutContent({ children }: { children: React.React
         <SidebarHeader>
           <div className="flex items-center justify-between p-2">
             <Logo className="hidden md:flex" />
-            <SidebarTrigger />
+            <SidebarTrigger className="md:hidden" />
           </div>
         </SidebarHeader>
         <SidebarContent>
@@ -72,8 +72,10 @@ export default function AdminLayoutContent({ children }: { children: React.React
       </Sidebar>
       <SidebarInset>
         <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6">
-           {/* The mobile trigger is now inside the Sidebar component itself */}
-          <div className="flex-1">{/* Can add breadcrumbs here later */}</div>
+          <SidebarTrigger className="md:flex" />
+          <div className="flex-1">
+             <Logo className="md:hidden" />
+          </div>
         </header>
         <main className="flex-1 p-2 sm:p-4 md:p-6">{children}</main>
       </SidebarInset>

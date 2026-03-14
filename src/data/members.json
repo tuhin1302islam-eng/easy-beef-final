@@ -41,5 +41,13 @@
     "email": "Akter@gmail.com",
     "role": "member",
     "joinDate": "2026-03-14T17:34:52.774Z"
+  },
+  {
+    "id": "member-1773511466510",
+    "name": "nahid",
+    "email": "nahid@gmail.com",
+    "role": "member",
+    "joinDate": "2026-03-14T18:04:26.510Z",
+    "imageUrl": "/uploads/members/1773511466508-whatsapp_image_2025_06_10_at_20.42.55_0331698a.jpg"
   }
 ]
