@@ -1,3 +1,4 @@
+
 'use server';
 
 import fs from 'fs/promises';
@@ -6,7 +7,6 @@ import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { Member, Payment, Expense } from './definitions';
 import { getPaymentsByMemberId as dataGetPaymentsByMemberId, getMembers as dataGetMembers } from './data';
-import { writeFile } from 'fs/promises';
 
 const dataPath = path.join(process.cwd(), 'src', 'data');
 
@@ -45,140 +45,153 @@ const memberSchema = z.object({
   role: z.enum(['admin', 'member']),
 });
 
-async function handleImageUpload(image: File | undefined): Promise<string | undefined> {
+async function handleImageUpload(image: File | null | undefined): Promise<string | undefined> {
   if (!image || image.size === 0) return undefined;
 
-  const bytes = await image.arrayBuffer();
-  const buffer = Buffer.from(bytes);
-  
-  const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'members');
-  await fs.mkdir(uploadsDir, { recursive: true });
-
-  const imageName = `${Date.now()}-${image.name}`;
-  const imagePath = path.join(uploadsDir, imageName);
-  
-  await writeFile(imagePath, buffer);
-  
-  return `/uploads/members/${imageName}`;
-}
-
-export async function createMember(values: z.infer<typeof memberSchema>, image?: File) {
-  const validation = memberSchema.safeParse(values);
-
-  if (!validation.success) {
-    console.error(validation.error.flatten().fieldErrors);
-    return { success: false, message: 'Invalid member data. Please check the fields.' };
-  }
-
-  const members = await dataGetMembers();
-  if (members.some(m => m.email === validation.data.email)) {
-    return { success: false, message: 'A member with this email already exists.' };
-  }
-
-  let imageUrl: string | undefined;
-
   try {
-    imageUrl = await handleImageUpload(image);
+    const bytes = await image.arrayBuffer();
+    const buffer = Buffer.from(bytes);
+    
+    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'members');
+    await fs.mkdir(uploadsDir, { recursive: true });
+
+    const imageName = `${Date.now()}-${image.name}`;
+    const imagePath = path.join(uploadsDir, imageName);
+    
+    await fs.writeFile(imagePath, buffer);
+    
+    return `/uploads/members/${imageName}`;
   } catch (error) {
-    console.error('Image upload failed:', error);
-    return { success: false, message: 'Failed to upload image.' };
+    console.error('Image upload processing failed:', error);
+    throw new Error('Could not save image');
   }
-  
-  const newMember: Member = {
-    id: `member-${Date.now()}`,
-    ...validation.data,
-    joinDate: new Date().toISOString(),
-    imageUrl: imageUrl,
-  };
-
-  members.push(newMember);
-  await writeData('members.json', members);
-
-  revalidatePath('/admin/members');
-  revalidatePath('/admin');
-  revalidatePath('/');
-  return { success: true, message: 'Member created successfully.' };
 }
 
-const updateMemberSchema = memberSchema.extend({
-  id: z.string(),
-});
+export async function createMember(formData: FormData) {
+  try {
+    const name = formData.get('name') as string;
+    const email = formData.get('email') as string;
+    const role = formData.get('role') as 'admin' | 'member';
+    const image = formData.get('image') as File | null;
+
+    const validation = memberSchema.safeParse({ name, email, role });
+
+    if (!validation.success) {
+      return { success: false, message: 'Invalid member data.' };
+    }
+
+    const members = await dataGetMembers();
+    if (members.some(m => m.email === validation.data.email)) {
+      return { success: false, message: 'A member with this email already exists.' };
+    }
+
+    let imageUrl: string | undefined;
+    try {
+      imageUrl = await handleImageUpload(image);
+    } catch (error) {
+      return { success: false, message: 'Failed to upload image.' };
+    }
+    
+    const newMember: Member = {
+      id: `member-${Date.now()}`,
+      ...validation.data,
+      joinDate: new Date().toISOString(),
+      imageUrl: imageUrl,
+    };
+
+    members.push(newMember);
+    await writeData('members.json', members);
+
+    revalidatePath('/admin/members');
+    revalidatePath('/admin');
+    revalidatePath('/');
+    return { success: true, message: 'Member created successfully.' };
+  } catch (error) {
+    console.error('Action failed:', error);
+    return { success: false, message: 'An unexpected error occurred.' };
+  }
+}
 
 export async function updateMember(formData: FormData) {
-  const rawData = {
-    id: formData.get('id'),
-    name: formData.get('name'),
-    email: formData.get('email'),
-    role: formData.get('role'),
-  };
-  const image = formData.get('image') as File | undefined;
+  try {
+    const id = formData.get('id') as string;
+    const name = formData.get('name') as string;
+    const email = formData.get('email') as string;
+    const role = formData.get('role') as 'admin' | 'member';
+    const image = formData.get('image') as File | null;
 
-  const validation = updateMemberSchema.safeParse(rawData);
-  if (!validation.success) {
-    return { success: false, message: 'Invalid member data.' };
-  }
-  
-  const { id, ...updateData } = validation.data;
-  const members = await dataGetMembers();
-  const memberIndex = members.findIndex((m) => m.id === id);
+    const validation = memberSchema.safeParse({ name, email, role });
+    if (!validation.success) {
+      return { success: false, message: 'Invalid member data.' };
+    }
+    
+    const members = await dataGetMembers();
+    const memberIndex = members.findIndex((m) => m.id === id);
 
-  if (memberIndex === -1) {
-    return { success: false, message: 'Member not found.' };
-  }
-  
-  let imageUrl: string | undefined = members[memberIndex].imageUrl;
-  if (image && image.size > 0) {
-      try {
-        // Here you might want to delete the old image
-        imageUrl = await handleImageUpload(image);
-      } catch (error) {
-        return { success: false, message: 'Failed to upload image.' };
-      }
-  }
+    if (memberIndex === -1) {
+      return { success: false, message: 'Member not found.' };
+    }
+    
+    let imageUrl: string | undefined = members[memberIndex].imageUrl;
+    if (image && image.size > 0) {
+        try {
+          imageUrl = await handleImageUpload(image);
+        } catch (error) {
+          return { success: false, message: 'Failed to upload image.' };
+        }
+    }
 
-  members[memberIndex] = { 
-      ...members[memberIndex], 
-      ...updateData,
-      imageUrl: imageUrl
-  };
-  await writeData('members.json', members);
-  
-  revalidatePath('/admin/members');
-  revalidatePath(`/admin/members/${id}`);
-  revalidatePath('/');
-  return { success: true, message: 'Member updated successfully.' };
+    members[memberIndex] = { 
+        ...members[memberIndex], 
+        ...validation.data,
+        imageUrl: imageUrl
+    };
+    await writeData('members.json', members);
+    
+    revalidatePath('/admin/members');
+    revalidatePath(`/admin/members/${id}`);
+    revalidatePath('/');
+    return { success: true, message: 'Member updated successfully.' };
+  } catch (error) {
+    console.error('Action failed:', error);
+    return { success: false, message: 'An unexpected error occurred.' };
+  }
 }
 
 
 export async function deleteMember(id: string) {
     if (!id) return { success: false, message: "Invalid ID" };
     
-    const members = await readData<Member>('members.json');
-    const memberToDelete = members.find(m => m.id === id);
-    const filteredMembers = members.filter(m => m.id !== id);
-    if (members.length === filteredMembers.length) {
-        return { success: false, message: "Member not found" };
-    }
-    
-    if (memberToDelete?.imageUrl) {
-        try {
-            const imagePath = path.join(process.cwd(), 'public', memberToDelete.imageUrl);
-            await fs.unlink(imagePath);
-        } catch (error) {
-            console.error('Failed to delete member image:', error);
+    try {
+        const members = await readData<Member>('members.json');
+        const memberToDelete = members.find(m => m.id === id);
+        const filteredMembers = members.filter(m => m.id !== id);
+        if (members.length === filteredMembers.length) {
+            return { success: false, message: "Member not found" };
         }
+        
+        if (memberToDelete?.imageUrl) {
+            try {
+                const imagePath = path.join(process.cwd(), 'public', memberToDelete.imageUrl);
+                await fs.unlink(imagePath);
+            } catch (error) {
+                console.error('Failed to delete member image:', error);
+            }
+        }
+
+        await writeData('members.json', filteredMembers);
+        
+        const payments = await readData<Payment>('payments.json');
+        const filteredPayments = payments.filter(p => p.memberId !== id);
+        await writeData('payments.json', filteredPayments);
+
+        revalidatePath('/admin/members');
+        revalidatePath('/admin');
+        revalidatePath('/');
+        return { success: true, message: 'Member deleted successfully.' };
+    } catch (error) {
+        return { success: false, message: 'Failed to delete member.' };
     }
-
-    await writeData('members.json', filteredMembers);
-    
-    const payments = await readData<Payment>('payments.json');
-    const filteredPayments = payments.filter(p => p.memberId !== id);
-    await writeData('payments.json', filteredPayments);
-
-    revalidatePath('/admin/members');
-    revalidatePath('/admin');
-    revalidatePath('/');
-    return { success: true, message: 'Member deleted successfully.' };
 }
 
 // --- Payment Actions ---

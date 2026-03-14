@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useTransition, useRef } from 'react';
@@ -36,7 +37,7 @@ import {
 import { UserPlus, Pencil } from 'lucide-react';
 import { ImageUpload } from './image-upload';
 
-const memberSchema = z.object({
+const memberFormSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(['admin', 'member']),
@@ -50,11 +51,11 @@ type MemberFormProps = {
 function MemberForm({ member, onFormSubmit }: MemberFormProps) {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
-  const isEditMode = !!member;
   const formRef = useRef<HTMLFormElement>(null);
+  const isEditMode = !!member;
 
-  const form = useForm<z.infer<typeof memberSchema>>({
-    resolver: zodResolver(memberSchema),
+  const form = useForm<z.infer<typeof memberFormSchema>>({
+    resolver: zodResolver(memberFormSchema),
     defaultValues: {
       name: member?.name ?? '',
       email: member?.email ?? '',
@@ -62,17 +63,18 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof memberSchema>) => {
-    const formData = new FormData(formRef.current!);
-    const image = formData.get('image') as File | undefined;
+  const onSubmit = (values: z.infer<typeof memberFormSchema>) => {
+    if (!formRef.current) return;
+    
+    const formData = new FormData(formRef.current);
     
     startTransition(async () => {
       let result;
       if (isEditMode) {
-        formData.append('id', member.id);
+        formData.set('id', member.id);
         result = await updateMember(formData);
       } else {
-        result = await createMember(values, image);
+        result = await createMember(formData);
       }
 
       if (result.success) {
@@ -91,11 +93,6 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
       }
     });
   };
-
-  const handleCancel = (e: React.MouseEvent<HTMLButtonElement>) => {
-    e.preventDefault();
-    onFormSubmit();
-  }
 
   return (
       <Form {...form}>
@@ -154,8 +151,8 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
               </FormItem>
             )}
           />
-          <DialogFooter>
-            <Button variant="ghost" type="button" onClick={handleCancel}>Cancel</Button>
+          <DialogFooter className="pt-4">
+            <Button variant="ghost" type="button" onClick={onFormSubmit} disabled={isPending}>Cancel</Button>
             <Button type="submit" disabled={isPending}>
               {isPending ? 'Saving...' : 'Save Member'}
             </Button>
@@ -176,14 +173,14 @@ export function AddMemberDialog() {
                     Add Member
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] max-h-[80vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Add New Member</DialogTitle>
                     <DialogDescription>
                         Fill in the details to add a new member to the group.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="p-4">
+                <div className="py-4">
                   <MemberForm onFormSubmit={() => setOpen(false)} />
                 </div>
             </DialogContent>
@@ -196,19 +193,19 @@ export function EditMemberDialog({ member }: { member: Member }) {
     return (
         <Dialog open={open} onOpenChange={setOpen}>
             <DialogTrigger asChild>
-                <Button variant="ghost" size="sm" className="w-full justify-start p-2 h-auto">
+                <Button variant="ghost" size="sm" className="w-full justify-start p-2 h-auto font-normal">
                     <Pencil className="mr-2 h-4 w-4" />
                     Edit
                 </Button>
             </DialogTrigger>
-            <DialogContent className="sm:max-w-[425px] max-h-[80vh] overflow-y-auto">
+            <DialogContent className="sm:max-w-[425px] max-h-[90vh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Edit Member</DialogTitle>
                     <DialogDescription>
                         Update the details for {member.name}.
                     </DialogDescription>
                 </DialogHeader>
-                <div className="p-4">
+                <div className="py-4">
                   <MemberForm member={member} onFormSubmit={() => setOpen(false)} />
                 </div>
             </DialogContent>
