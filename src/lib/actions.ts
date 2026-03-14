@@ -1,4 +1,3 @@
-
 'use server';
 
 import fs from 'fs/promises';
@@ -46,7 +45,7 @@ const memberSchema = z.object({
 });
 
 async function handleImageUpload(image: any): Promise<string | undefined> {
-  if (!image || typeof image === 'string' || image.size === 0) return undefined;
+  if (!image || typeof image === 'string' || !(image instanceof File) || image.size === 0) return undefined;
 
   try {
     const bytes = await image.arrayBuffer();
@@ -62,8 +61,8 @@ async function handleImageUpload(image: any): Promise<string | undefined> {
     
     return `/uploads/members/${imageName}`;
   } catch (error) {
-    console.error('Image upload processing failed:', error);
-    throw new Error('Could not save image');
+    console.error('Image upload failed:', error);
+    return undefined;
   }
 }
 
@@ -71,7 +70,7 @@ export async function createMember(formData: FormData) {
   try {
     const name = formData.get('name')?.toString();
     const email = formData.get('email')?.toString();
-    const role = formData.get('role')?.toString() as 'admin' | 'member';
+    const role = formData.get('role')?.toString();
     const image = formData.get('image');
 
     if (!name || !email || !role) {
@@ -79,7 +78,6 @@ export async function createMember(formData: FormData) {
     }
 
     const validation = memberSchema.safeParse({ name, email, role });
-
     if (!validation.success) {
       return { success: false, message: 'Invalid member data.' };
     }
@@ -89,12 +87,7 @@ export async function createMember(formData: FormData) {
       return { success: false, message: 'A member with this email already exists.' };
     }
 
-    let imageUrl: string | undefined;
-    try {
-      imageUrl = await handleImageUpload(image);
-    } catch (error) {
-      return { success: false, message: 'Failed to upload image.' };
-    }
+    const imageUrl = await handleImageUpload(image);
     
     const newMember: Member = {
       id: `member-${Date.now()}`,
@@ -121,7 +114,7 @@ export async function updateMember(formData: FormData) {
     const id = formData.get('id')?.toString();
     const name = formData.get('name')?.toString();
     const email = formData.get('email')?.toString();
-    const role = formData.get('role')?.toString() as 'admin' | 'member';
+    const role = formData.get('role')?.toString();
     const image = formData.get('image');
 
     if (!id || !name || !email || !role) {
@@ -141,12 +134,9 @@ export async function updateMember(formData: FormData) {
     }
     
     let imageUrl: string | undefined = members[memberIndex].imageUrl;
-    if (image && typeof image !== 'string' && image.size > 0) {
-        try {
-          imageUrl = await handleImageUpload(image);
-        } catch (error) {
-          return { success: false, message: 'Failed to upload image.' };
-        }
+    const newImage = await handleImageUpload(image);
+    if (newImage) {
+        imageUrl = newImage;
     }
 
     members[memberIndex] = { 

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useTransition } from 'react';
@@ -62,12 +61,21 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
     },
   });
 
-  const onSubmit = async (values: z.infer<typeof memberFormSchema>, event: any) => {
-    event.preventDefault();
-    const formData = new FormData(event.target);
+  const onSubmit = async (values: z.infer<typeof memberFormSchema>) => {
+    // Manually construct FormData to avoid serialization issues and reliably include files
+    const formData = new FormData();
+    formData.append('name', values.name);
+    formData.append('email', values.email);
+    formData.append('role', values.role);
     
     if (isEditMode && member) {
       formData.append('id', member.id);
+    }
+
+    // Grab the file from the hidden input managed by ImageUpload
+    const fileInput = document.getElementById('image') as HTMLInputElement;
+    if (fileInput?.files?.[0]) {
+      formData.append('image', fileInput.files[0]);
     }
     
     startTransition(async () => {
@@ -103,10 +111,7 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
   return (
       <Form {...form}>
         <form 
-          onSubmit={(e) => {
-            e.preventDefault();
-            form.handleSubmit((data) => onSubmit(data, e))(e);
-          }} 
+          onSubmit={form.handleSubmit(onSubmit)} 
           className="space-y-4"
         >
           <FormItem>
