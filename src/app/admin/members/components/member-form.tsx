@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useTransition, useRef } from 'react';
+import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
@@ -51,7 +51,6 @@ type MemberFormProps = {
 function MemberForm({ member, onFormSubmit }: MemberFormProps) {
   const [isPending, startTransition] = useTransition();
   const { toast } = useToast();
-  const formRef = useRef<HTMLFormElement>(null);
   const isEditMode = !!member;
 
   const form = useForm<z.infer<typeof memberFormSchema>>({
@@ -63,32 +62,39 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
     },
   });
 
-  const onSubmit = (values: z.infer<typeof memberFormSchema>) => {
-    if (!formRef.current) return;
+  const onSubmit = async (values: z.infer<typeof memberFormSchema>, event: any) => {
+    event.preventDefault();
+    const formData = new FormData(event.target);
     
-    const formData = new FormData(formRef.current);
+    if (isEditMode && member) {
+      formData.append('id', member.id);
+    }
     
     startTransition(async () => {
-      let result;
-      if (isEditMode) {
-        formData.set('id', member.id);
-        result = await updateMember(formData);
-      } else {
-        result = await createMember(formData);
-      }
+      try {
+        const result = isEditMode 
+          ? await updateMember(formData)
+          : await createMember(formData);
 
-      if (result.success) {
-        toast({
-          title: 'Success',
-          description: `Member ${isEditMode ? 'updated' : 'created'} successfully.`,
-        });
-        onFormSubmit();
-        form.reset();
-      } else {
+        if (result.success) {
+          toast({
+            title: 'Success',
+            description: `Member ${isEditMode ? 'updated' : 'created'} successfully.`,
+          });
+          onFormSubmit();
+        } else {
+          toast({
+            variant: 'destructive',
+            title: 'Error',
+            description: result.message,
+          });
+        }
+      } catch (error) {
+        console.error('Form submission error:', error);
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: result.message,
+          description: 'A server error occurred. Please try again.',
         });
       }
     });
@@ -96,7 +102,13 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
 
   return (
       <Form {...form}>
-        <form ref={formRef} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <form 
+          onSubmit={(e) => {
+            e.preventDefault();
+            form.handleSubmit((data) => onSubmit(data, e))(e);
+          }} 
+          className="space-y-4"
+        >
           <FormItem>
             <FormLabel>Profile Picture (Optional)</FormLabel>
             <FormControl>
@@ -162,7 +174,6 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
   );
 }
 
-
 export function AddMemberDialog() {
     const [open, setOpen] = useState(false);
     return (
@@ -177,7 +188,7 @@ export function AddMemberDialog() {
                 <DialogHeader>
                     <DialogTitle>Add New Member</DialogTitle>
                     <DialogDescription>
-                        Fill in the details to add a new member to the group.
+                        Fill in the details to add a new member.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">

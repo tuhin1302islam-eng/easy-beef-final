@@ -45,8 +45,8 @@ const memberSchema = z.object({
   role: z.enum(['admin', 'member']),
 });
 
-async function handleImageUpload(image: File | null | undefined): Promise<string | undefined> {
-  if (!image || image.size === 0) return undefined;
+async function handleImageUpload(image: any): Promise<string | undefined> {
+  if (!image || typeof image === 'string' || image.size === 0) return undefined;
 
   try {
     const bytes = await image.arrayBuffer();
@@ -69,10 +69,14 @@ async function handleImageUpload(image: File | null | undefined): Promise<string
 
 export async function createMember(formData: FormData) {
   try {
-    const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
-    const role = formData.get('role') as 'admin' | 'member';
-    const image = formData.get('image') as File | null;
+    const name = formData.get('name')?.toString();
+    const email = formData.get('email')?.toString();
+    const role = formData.get('role')?.toString() as 'admin' | 'member';
+    const image = formData.get('image');
+
+    if (!name || !email || !role) {
+      return { success: false, message: 'Missing required fields.' };
+    }
 
     const validation = memberSchema.safeParse({ name, email, role });
 
@@ -108,17 +112,21 @@ export async function createMember(formData: FormData) {
     return { success: true, message: 'Member created successfully.' };
   } catch (error) {
     console.error('Action failed:', error);
-    return { success: false, message: 'An unexpected error occurred.' };
+    return { success: false, message: 'An unexpected error occurred on the server.' };
   }
 }
 
 export async function updateMember(formData: FormData) {
   try {
-    const id = formData.get('id') as string;
-    const name = formData.get('name') as string;
-    const email = formData.get('email') as string;
-    const role = formData.get('role') as 'admin' | 'member';
-    const image = formData.get('image') as File | null;
+    const id = formData.get('id')?.toString();
+    const name = formData.get('name')?.toString();
+    const email = formData.get('email')?.toString();
+    const role = formData.get('role')?.toString() as 'admin' | 'member';
+    const image = formData.get('image');
+
+    if (!id || !name || !email || !role) {
+      return { success: false, message: 'Missing required fields.' };
+    }
 
     const validation = memberSchema.safeParse({ name, email, role });
     if (!validation.success) {
@@ -133,7 +141,7 @@ export async function updateMember(formData: FormData) {
     }
     
     let imageUrl: string | undefined = members[memberIndex].imageUrl;
-    if (image && image.size > 0) {
+    if (image && typeof image !== 'string' && image.size > 0) {
         try {
           imageUrl = await handleImageUpload(image);
         } catch (error) {
@@ -154,7 +162,7 @@ export async function updateMember(formData: FormData) {
     return { success: true, message: 'Member updated successfully.' };
   } catch (error) {
     console.error('Action failed:', error);
-    return { success: false, message: 'An unexpected error occurred.' };
+    return { success: false, message: 'An unexpected error occurred on the server.' };
   }
 }
 
