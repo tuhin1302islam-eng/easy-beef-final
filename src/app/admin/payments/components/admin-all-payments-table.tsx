@@ -12,6 +12,14 @@ import {
   DropdownMenuTrigger,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table';
 import { MoreHorizontal, Pencil, Trash2 } from 'lucide-react';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { StatusBadge } from '@/components/status-badge';
