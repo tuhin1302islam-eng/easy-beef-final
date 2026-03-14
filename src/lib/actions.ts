@@ -5,25 +5,28 @@ import path from 'path';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { Member, Payment, Expense } from './definitions';
-import { getPaymentsByMemberId as dataGetPaymentsByMemberId, getMembers as dataGetMembers } from './data';
+import { getMembers as dataGetMembers } from './data';
 
-const dataPath = path.join(process.cwd(), 'src', 'data');
+const dataPath = path.resolve(process.cwd(), 'src', 'data');
 
 async function readData<T>(filename: string): Promise<T[]> {
   const filePath = path.join(dataPath, filename);
   try {
     const data = await fs.readFile(filePath, 'utf8');
+    if (!data || data.trim() === '') return [];
     return JSON.parse(data);
-  } catch (error) {
-     if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+  } catch (error: any) {
+    if (error.code === 'ENOENT') {
       return [];
     }
-    throw error;
+    console.error(`Error reading ${filename}:`, error);
+    return [];
   }
 }
 
 async function writeData<T>(filename: string, data: T[]): Promise<void> {
   const filePath = path.join(dataPath, filename);
+  await fs.mkdir(dataPath, { recursive: true });
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
 }
 
@@ -45,17 +48,17 @@ const memberSchema = z.object({
 });
 
 async function handleImageUpload(image: any): Promise<string | undefined> {
-  // Check if it's a valid File object and has content
   if (!image || typeof image === 'string' || !('size' in image) || image.size === 0) return undefined;
 
   try {
     const bytes = await image.arrayBuffer();
     const buffer = Buffer.from(bytes);
     
-    const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'members');
+    const uploadsDir = path.resolve(process.cwd(), 'public', 'uploads', 'members');
     await fs.mkdir(uploadsDir, { recursive: true });
 
-    const imageName = `${Date.now()}-${image.name.replace(/\s+/g, '-')}`;
+    const safeName = image.name.replace(/[^a-z0-9.]/gi, '_').toLowerCase();
+    const imageName = `${Date.now()}-${safeName}`;
     const imagePath = path.join(uploadsDir, imageName);
     
     await fs.writeFile(imagePath, buffer);
@@ -80,7 +83,7 @@ export async function createMember(formData: FormData): Promise<{ success: boole
 
     const validation = memberSchema.safeParse({ name, email, role });
     if (!validation.success) {
-      return { success: false, message: 'Invalid member data: ' + validation.error.message };
+      return { success: false, message: 'Invalid member data.' };
     }
 
     const members = await dataGetMembers();
@@ -169,13 +172,10 @@ export async function deleteMember(id: string): Promise<{ success: boolean; mess
         const members = await readData<Member>('members.json');
         const memberToDelete = members.find(m => m.id === id);
         const filteredMembers = members.filter(m => m.id !== id);
-        if (members.length === filteredMembers.length) {
-            return { success: false, message: "Member not found" };
-        }
         
         if (memberToDelete?.imageUrl) {
             try {
-                const imagePath = path.join(process.cwd(), 'public', memberToDelete.imageUrl);
+                const imagePath = path.resolve(process.cwd(), 'public', memberToDelete.imageUrl.replace(/^\//, ''));
                 await fs.unlink(imagePath);
             } catch (error) {
                 // Ignore if file doesn't exist
@@ -270,10 +270,6 @@ export async function deletePayment(id: string): Promise<{ success: boolean; mes
       const payments = await readData<Payment>('payments.json');
       const filteredPayments = payments.filter(p => p.id !== id);
 
-      if (payments.length === filteredPayments.length) {
-          return { success: false, message: "Payment not found" };
-      }
-      
       await writeData('payments.json', filteredPayments);
       
       revalidatePath('/admin');
@@ -286,7 +282,8 @@ export async function deletePayment(id: string): Promise<{ success: boolean; mes
 }
 
 export async function getPaymentsByMemberId(memberId: string): Promise<Payment[]> {
-    return dataGetPaymentsByMemberId(memberId);
+    const payments = await readData<Payment>('payments.json');
+    return payments.filter(p => p.memberId === memberId);
 }
 
 
@@ -329,9 +326,6 @@ export async function deleteExpense(id: string): Promise<{ success: boolean; mes
     try {
       const expenses = await readData<Expense>('expenses.json');
       const filteredExpenses = expenses.filter(e => e.id !== id);
-      if (expenses.length === filteredExpenses.length) {
-          return { success: false, message: "Expense not found" };
-      }
       await writeData('expenses.json', filteredExpenses);
       
       revalidatePath('/admin/expenses');

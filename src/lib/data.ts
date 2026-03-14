@@ -3,21 +3,21 @@ import path from 'path';
 import type { Member, Payment, Expense } from './definitions';
 import { unstable_noStore as noStore } from 'next/cache';
 
-const dataPath = path.join(process.cwd(), 'src/data');
+const dataPath = path.resolve(process.cwd(), 'src', 'data');
 
 async function readData<T>(filename: string): Promise<T[]> {
   noStore();
+  const filePath = path.join(dataPath, filename);
   try {
-    const filePath = path.join(dataPath, filename);
     const data = await fs.readFile(filePath, 'utf8');
+    if (!data || data.trim() === '') return [];
     return JSON.parse(data);
-  } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
-      // If the file doesn't exist, return an empty array.
+  } catch (error: any) {
+    if (error.code === 'ENOENT') {
       return [];
     }
     console.error(`Error reading ${filename}:`, error);
-    throw error;
+    return [];
   }
 }
 
