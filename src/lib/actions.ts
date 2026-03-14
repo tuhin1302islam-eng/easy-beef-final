@@ -5,12 +5,12 @@ import path from 'path';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
 import type { Member, Payment, Expense } from './definitions';
-import { getMembers as dataGetMembers } from './data';
 
-const dataPath = path.resolve(process.cwd(), 'src', 'data');
+const dataDir = path.resolve(process.cwd(), 'src', 'data');
+const uploadsDir = path.resolve(process.cwd(), 'public', 'uploads', 'members');
 
 async function readData<T>(filename: string): Promise<T[]> {
-  const filePath = path.join(dataPath, filename);
+  const filePath = path.join(dataDir, filename);
   try {
     const data = await fs.readFile(filePath, 'utf8');
     if (!data || data.trim() === '') return [];
@@ -19,14 +19,13 @@ async function readData<T>(filename: string): Promise<T[]> {
     if (error.code === 'ENOENT') {
       return [];
     }
-    console.error(`Error reading ${filename}:`, error);
     return [];
   }
 }
 
 async function writeData<T>(filename: string, data: T[]): Promise<void> {
-  const filePath = path.join(dataPath, filename);
-  await fs.mkdir(dataPath, { recursive: true });
+  const filePath = path.join(dataDir, filename);
+  await fs.mkdir(dataDir, { recursive: true });
   await fs.writeFile(filePath, JSON.stringify(data, null, 2), 'utf8');
 }
 
@@ -54,7 +53,6 @@ async function handleImageUpload(image: any): Promise<string | undefined> {
     const bytes = await image.arrayBuffer();
     const buffer = Buffer.from(bytes);
     
-    const uploadsDir = path.resolve(process.cwd(), 'public', 'uploads', 'members');
     await fs.mkdir(uploadsDir, { recursive: true });
 
     const safeName = image.name.replace(/[^a-z0-9.]/gi, '_').toLowerCase();
@@ -86,7 +84,7 @@ export async function createMember(formData: FormData): Promise<{ success: boole
       return { success: false, message: 'Invalid member data.' };
     }
 
-    const members = await dataGetMembers();
+    const members = await readData<Member>('members.json');
     if (members.some(m => m.email.toLowerCase() === validation.data.email.toLowerCase())) {
       return { success: false, message: 'A member with this email already exists.' };
     }
@@ -111,7 +109,7 @@ export async function createMember(formData: FormData): Promise<{ success: boole
     return { success: true, message: 'Member created successfully.' };
   } catch (error) {
     console.error('Create member failed:', error);
-    return { success: false, message: 'An unexpected error occurred on the server.' };
+    return { success: false, message: 'Failed to create member. Please try again.' };
   }
 }
 
@@ -132,7 +130,7 @@ export async function updateMember(formData: FormData): Promise<{ success: boole
       return { success: false, message: 'Invalid member data.' };
     }
     
-    const members = await dataGetMembers();
+    const members = await readData<Member>('members.json');
     const memberIndex = members.findIndex((m) => m.id === id);
 
     if (memberIndex === -1) {
@@ -160,7 +158,7 @@ export async function updateMember(formData: FormData): Promise<{ success: boole
     return { success: true, message: 'Member updated successfully.' };
   } catch (error) {
     console.error('Update member failed:', error);
-    return { success: false, message: 'An unexpected error occurred on the server.' };
+    return { success: false, message: 'Failed to update member.' };
   }
 }
 

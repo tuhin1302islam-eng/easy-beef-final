@@ -96,11 +96,14 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
             description: result?.message || 'Failed to process request.',
           });
         }
-      } catch (error) {
+      } catch (error: any) {
+        console.error('Submission error:', error);
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'A network or server error occurred. Please try again.',
+          description: error.message?.includes('body size limit') 
+            ? 'The image file is too large. Please use a smaller photo.' 
+            : 'A network or server error occurred. Please try again.',
         });
       }
     });
