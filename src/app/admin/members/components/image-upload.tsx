@@ -9,9 +9,10 @@ import { Button } from '@/components/ui/button';
 interface ImageUploadProps {
   name: string;
   existingImageUrl?: string | null;
+  onFileChange?: (file: File | null) => void;
 }
 
-export function ImageUpload({ name, existingImageUrl }: ImageUploadProps) {
+export function ImageUpload({ name, existingImageUrl, onFileChange }: ImageUploadProps) {
   const [preview, setPreview] = useState<string | null>(existingImageUrl || null);
   const [fileName, setFileName] = useState<string>('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -25,6 +26,9 @@ export function ImageUpload({ name, existingImageUrl }: ImageUploadProps) {
         setPreview(reader.result as string);
       };
       reader.readAsDataURL(file);
+      onFileChange?.(file);
+    } else {
+      onFileChange?.(null);
     }
   };
 

@@ -40,6 +40,7 @@ const memberFormSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters.'),
   email: z.string().email('Invalid email address.'),
   role: z.enum(['admin', 'member']),
+  image: z.any().optional(),
 });
 
 type MemberFormProps = {
@@ -62,24 +63,21 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
   });
 
   const onSubmit = async (values: z.infer<typeof memberFormSchema>) => {
-    // Manually construct FormData to avoid serialization issues and reliably include files
-    const formData = new FormData();
-    formData.append('name', values.name);
-    formData.append('email', values.email);
-    formData.append('role', values.role);
-    
-    if (isEditMode && member) {
-      formData.append('id', member.id);
-    }
-
-    // Grab the file from the hidden input managed by ImageUpload
-    const fileInput = document.getElementById('image') as HTMLInputElement;
-    if (fileInput?.files?.[0]) {
-      formData.append('image', fileInput.files[0]);
-    }
-    
     startTransition(async () => {
       try {
+        const formData = new FormData();
+        formData.append('name', values.name);
+        formData.append('email', values.email);
+        formData.append('role', values.role);
+        
+        if (isEditMode && member) {
+          formData.append('id', member.id);
+        }
+
+        if (values.image instanceof File) {
+          formData.append('image', values.image);
+        }
+        
         const result = isEditMode 
           ? await updateMember(formData)
           : await createMember(formData);
@@ -87,7 +85,7 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
         if (result.success) {
           toast({
             title: 'Success',
-            description: `Member ${isEditMode ? 'updated' : 'created'} successfully.`,
+            description: result.message,
           });
           onFormSubmit();
         } else {
@@ -98,11 +96,10 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
           });
         }
       } catch (error) {
-        console.error('Form submission error:', error);
         toast({
           variant: 'destructive',
           title: 'Error',
-          description: 'A server error occurred. Please try again.',
+          description: 'A network or server error occurred. Please try again.',
         });
       }
     });
@@ -114,13 +111,23 @@ function MemberForm({ member, onFormSubmit }: MemberFormProps) {
           onSubmit={form.handleSubmit(onSubmit)} 
           className="space-y-4"
         >
-          <FormItem>
-            <FormLabel>Profile Picture (Optional)</FormLabel>
-            <FormControl>
-              <ImageUpload name="image" existingImageUrl={member?.imageUrl} />
-            </FormControl>
-            <FormMessage />
-          </FormItem>
+          <FormField
+            control={form.control}
+            name="image"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Profile Picture (Optional)</FormLabel>
+                <FormControl>
+                  <ImageUpload 
+                    name="image" 
+                    existingImageUrl={member?.imageUrl} 
+                    onFileChange={(file) => field.onChange(file)}
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
           <FormField
             control={form.control}
             name="name"

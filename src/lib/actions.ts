@@ -66,11 +66,11 @@ async function handleImageUpload(image: any): Promise<string | undefined> {
   }
 }
 
-export async function createMember(formData: FormData) {
+export async function createMember(formData: FormData): Promise<{ success: boolean; message: string }> {
   try {
     const name = formData.get('name')?.toString();
     const email = formData.get('email')?.toString();
-    const role = formData.get('role')?.toString();
+    const role = formData.get('role')?.toString() as any;
     const image = formData.get('image');
 
     if (!name || !email || !role) {
@@ -91,7 +91,9 @@ export async function createMember(formData: FormData) {
     
     const newMember: Member = {
       id: `member-${Date.now()}`,
-      ...validation.data,
+      name: validation.data.name,
+      email: validation.data.email,
+      role: validation.data.role,
       joinDate: new Date().toISOString(),
       imageUrl: imageUrl,
     };
@@ -104,17 +106,16 @@ export async function createMember(formData: FormData) {
     revalidatePath('/');
     return { success: true, message: 'Member created successfully.' };
   } catch (error) {
-    console.error('Action failed:', error);
     return { success: false, message: 'An unexpected error occurred on the server.' };
   }
 }
 
-export async function updateMember(formData: FormData) {
+export async function updateMember(formData: FormData): Promise<{ success: boolean; message: string }> {
   try {
     const id = formData.get('id')?.toString();
     const name = formData.get('name')?.toString();
     const email = formData.get('email')?.toString();
-    const role = formData.get('role')?.toString();
+    const role = formData.get('role')?.toString() as any;
     const image = formData.get('image');
 
     if (!id || !name || !email || !role) {
@@ -141,7 +142,9 @@ export async function updateMember(formData: FormData) {
 
     members[memberIndex] = { 
         ...members[memberIndex], 
-        ...validation.data,
+        name: validation.data.name,
+        email: validation.data.email,
+        role: validation.data.role,
         imageUrl: imageUrl
     };
     await writeData('members.json', members);
@@ -151,13 +154,12 @@ export async function updateMember(formData: FormData) {
     revalidatePath('/');
     return { success: true, message: 'Member updated successfully.' };
   } catch (error) {
-    console.error('Action failed:', error);
     return { success: false, message: 'An unexpected error occurred on the server.' };
   }
 }
 
 
-export async function deleteMember(id: string) {
+export async function deleteMember(id: string): Promise<{ success: boolean; message: string }> {
     if (!id) return { success: false, message: "Invalid ID" };
     
     try {
@@ -200,7 +202,7 @@ const paymentSchema = z.object({
   status: z.enum(['Completed', 'Pending', 'Failed']),
 });
 
-export async function createPayment(data: unknown) {
+export async function createPayment(data: unknown): Promise<{ success: boolean; message: string }> {
   const validation = paymentSchema.safeParse(data);
   if (!validation.success) {
     return { success: false, message: 'Invalid payment data.' };
@@ -226,7 +228,7 @@ const updatePaymentSchema = paymentSchema.extend({
   id: z.string(),
 });
 
-export async function updatePayment(data: unknown) {
+export async function updatePayment(data: unknown): Promise<{ success: boolean; message: string }> {
   const validation = updatePaymentSchema.safeParse(data);
   if (!validation.success) {
     return { success: false, message: 'Invalid payment data.' };
@@ -250,7 +252,7 @@ export async function updatePayment(data: unknown) {
   return { success: true, message: 'Payment updated successfully.' };
 }
 
-export async function deletePayment(id: string) {
+export async function deletePayment(id: string): Promise<{ success: boolean; message: string }> {
     if (!id) return { success: false, message: "Invalid ID" };
     
     const payments = await readData<Payment>('payments.json');
@@ -279,7 +281,7 @@ const expenseSchema = z.object({
   amount: z.coerce.number().positive(),
 });
 
-export async function createExpense(data: unknown) {
+export async function createExpense(data: unknown): Promise<{ success: boolean; message: string }> {
   const validation = expenseSchema.safeParse(data);
   if (!validation.success) {
     return { success: false, message: 'Invalid expense data.' };
@@ -302,7 +304,7 @@ export async function createExpense(data: unknown) {
   return { success: true, message: 'Expense created successfully.' };
 }
 
-export async function deleteExpense(id: string) {
+export async function deleteExpense(id: string): Promise<{ success: boolean; message: string }> {
     if (!id) return { success: false, message: "Invalid ID" };
 
     const expenses = await readData<Expense>('expenses.json');
