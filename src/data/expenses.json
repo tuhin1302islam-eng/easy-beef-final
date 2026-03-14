@@ -10,5 +10,11 @@
     "description": "abc",
     "amount": 10,
     "date": "2025-12-02T12:20:04.085Z"
+  },
+  {
+    "id": "expense-1773511101309",
+    "description": "guyf",
+    "amount": 50,
+    "date": "2026-03-14T17:58:21.310Z"
   }
 ]

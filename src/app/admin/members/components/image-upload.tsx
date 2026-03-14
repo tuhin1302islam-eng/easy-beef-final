@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, ChangeEvent, useRef } from 'react';
+import { useState, ChangeEvent, useRef, useEffect } from 'react';
 import { Input } from '@/components/ui/input';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { User, Upload } from 'lucide-react';
+import { User, Upload, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 interface ImageUploadProps {
@@ -32,18 +32,40 @@ export function ImageUpload({ name, existingImageUrl, onFileChange }: ImageUploa
     }
   };
 
+  const clearImage = () => {
+    setPreview(existingImageUrl || null);
+    setFileName('');
+    if (inputRef.current) {
+        inputRef.current.value = '';
+    }
+    onFileChange?.(null);
+  }
+
   const handleButtonClick = () => {
     inputRef.current?.click();
   };
 
   return (
     <div className="flex flex-col items-center justify-center gap-4">
-      <Avatar className="h-32 w-32 border-2 border-dashed">
-        <AvatarImage src={preview || undefined} alt="Profile preview" className="object-cover" />
-        <AvatarFallback className="bg-muted">
-          <User className="h-16 w-16 text-muted-foreground" />
-        </AvatarFallback>
-      </Avatar>
+      <div className="relative">
+        <Avatar className="h-32 w-32 border-2 border-dashed">
+            <AvatarImage src={preview || undefined} alt="Profile preview" className="object-cover" />
+            <AvatarFallback className="bg-muted">
+            <User className="h-16 w-16 text-muted-foreground" />
+            </AvatarFallback>
+        </Avatar>
+        {preview && (
+            <Button 
+                variant="destructive" 
+                size="icon" 
+                className="absolute -top-2 -right-2 h-6 w-6 rounded-full" 
+                onClick={clearImage}
+                type="button"
+            >
+                <X className="h-4 w-4" />
+            </Button>
+        )}
+      </div>
       <Input
         id={name}
         name={name}
@@ -56,7 +78,7 @@ export function ImageUpload({ name, existingImageUrl, onFileChange }: ImageUploa
       <Button variant="outline" type="button" onClick={handleButtonClick}>
           <div className="flex items-center gap-2">
             <Upload className="h-4 w-4" />
-            <span>{fileName || 'Choose an image'}</span>
+            <span className="max-w-[150px] truncate">{fileName || 'Choose an image'}</span>
           </div>
         </Button>
     </div>

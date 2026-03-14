@@ -45,7 +45,8 @@ const memberSchema = z.object({
 });
 
 async function handleImageUpload(image: any): Promise<string | undefined> {
-  if (!image || typeof image === 'string' || !(image instanceof File) || image.size === 0) return undefined;
+  // Check if it's a valid File object and has content
+  if (!image || typeof image === 'string' || !('size' in image) || image.size === 0) return undefined;
 
   try {
     const bytes = await image.arrayBuffer();
@@ -54,7 +55,7 @@ async function handleImageUpload(image: any): Promise<string | undefined> {
     const uploadsDir = path.join(process.cwd(), 'public', 'uploads', 'members');
     await fs.mkdir(uploadsDir, { recursive: true });
 
-    const imageName = `${Date.now()}-${image.name}`;
+    const imageName = `${Date.now()}-${image.name.replace(/\s+/g, '-')}`;
     const imagePath = path.join(uploadsDir, imageName);
     
     await fs.writeFile(imagePath, buffer);
@@ -79,11 +80,11 @@ export async function createMember(formData: FormData): Promise<{ success: boole
 
     const validation = memberSchema.safeParse({ name, email, role });
     if (!validation.success) {
-      return { success: false, message: 'Invalid member data.' };
+      return { success: false, message: 'Invalid member data: ' + validation.error.message };
     }
 
     const members = await dataGetMembers();
-    if (members.some(m => m.email === validation.data.email)) {
+    if (members.some(m => m.email.toLowerCase() === validation.data.email.toLowerCase())) {
       return { success: false, message: 'A member with this email already exists.' };
     }
 
@@ -106,6 +107,7 @@ export async function createMember(formData: FormData): Promise<{ success: boole
     revalidatePath('/');
     return { success: true, message: 'Member created successfully.' };
   } catch (error) {
+    console.error('Create member failed:', error);
     return { success: false, message: 'An unexpected error occurred on the server.' };
   }
 }
@@ -154,6 +156,7 @@ export async function updateMember(formData: FormData): Promise<{ success: boole
     revalidatePath('/');
     return { success: true, message: 'Member updated successfully.' };
   } catch (error) {
+    console.error('Update member failed:', error);
     return { success: false, message: 'An unexpected error occurred on the server.' };
   }
 }
@@ -175,7 +178,7 @@ export async function deleteMember(id: string): Promise<{ success: boolean; mess
                 const imagePath = path.join(process.cwd(), 'public', memberToDelete.imageUrl);
                 await fs.unlink(imagePath);
             } catch (error) {
-                console.error('Failed to delete member image:', error);
+                // Ignore if file doesn't exist
             }
         }
 
@@ -203,25 +206,29 @@ const paymentSchema = z.object({
 });
 
 export async function createPayment(data: unknown): Promise<{ success: boolean; message: string }> {
-  const validation = paymentSchema.safeParse(data);
-  if (!validation.success) {
-    return { success: false, message: 'Invalid payment data.' };
+  try {
+    const validation = paymentSchema.safeParse(data);
+    if (!validation.success) {
+      return { success: false, message: 'Invalid payment data.' };
+    }
+
+    const payments = await readData<Payment>('payments.json');
+    const newPayment: Payment = {
+      id: `payment-${Date.now()}`,
+      ...validation.data,
+      timestamp: new Date().toISOString(),
+    };
+
+    payments.push(newPayment);
+    await writeData('payments.json', payments);
+    
+    revalidatePath('/admin');
+    revalidatePath('/admin/payments');
+    revalidatePath('/');
+    return { success: true, message: 'Payment created successfully.' };
+  } catch (error) {
+    return { success: false, message: 'Failed to create payment.' };
   }
-
-  const payments = await readData<Payment>('payments.json');
-  const newPayment: Payment = {
-    id: `payment-${Date.now()}`,
-    ...validation.data,
-    timestamp: new Date().toISOString(),
-  };
-
-  payments.push(newPayment);
-  await writeData('payments.json', payments);
-  
-  revalidatePath('/admin');
-  revalidatePath('/admin/payments');
-  revalidatePath('/');
-  return { success: true, message: 'Payment created successfully.' };
 }
 
 const updatePaymentSchema = paymentSchema.extend({
@@ -229,45 +236,53 @@ const updatePaymentSchema = paymentSchema.extend({
 });
 
 export async function updatePayment(data: unknown): Promise<{ success: boolean; message: string }> {
-  const validation = updatePaymentSchema.safeParse(data);
-  if (!validation.success) {
-    return { success: false, message: 'Invalid payment data.' };
+  try {
+    const validation = updatePaymentSchema.safeParse(data);
+    if (!validation.success) {
+      return { success: false, message: 'Invalid payment data.' };
+    }
+
+    const { id, ...updateData } = validation.data;
+    const payments = await readData<Payment>('payments.json');
+    const paymentIndex = payments.findIndex((p) => p.id === id);
+
+    if (paymentIndex === -1) {
+      return { success: false, message: 'Payment not found.' };
+    }
+
+    payments[paymentIndex] = { ...payments[paymentIndex], ...updateData };
+    await writeData('payments.json', payments);
+
+    revalidatePath('/admin');
+    revalidatePath('/admin/payments');
+    revalidatePath('/');
+    revalidatePath(`/admin/members/${payments[paymentIndex].memberId}`);
+    return { success: true, message: 'Payment updated successfully.' };
+  } catch (error) {
+    return { success: false, message: 'Failed to update payment.' };
   }
-
-  const { id, ...updateData } = validation.data;
-  const payments = await readData<Payment>('payments.json');
-  const paymentIndex = payments.findIndex((p) => p.id === id);
-
-  if (paymentIndex === -1) {
-    return { success: false, message: 'Payment not found.' };
-  }
-
-  payments[paymentIndex] = { ...payments[paymentIndex], ...updateData };
-  await writeData('payments.json', payments);
-
-  revalidatePath('/admin');
-  revalidatePath('/admin/payments');
-  revalidatePath('/');
-  revalidatePath(`/admin/members/${payments[paymentIndex].memberId}`);
-  return { success: true, message: 'Payment updated successfully.' };
 }
 
 export async function deletePayment(id: string): Promise<{ success: boolean; message: string }> {
     if (!id) return { success: false, message: "Invalid ID" };
     
-    const payments = await readData<Payment>('payments.json');
-    const filteredPayments = payments.filter(p => p.id !== id);
+    try {
+      const payments = await readData<Payment>('payments.json');
+      const filteredPayments = payments.filter(p => p.id !== id);
 
-    if (payments.length === filteredPayments.length) {
-        return { success: false, message: "Payment not found" };
+      if (payments.length === filteredPayments.length) {
+          return { success: false, message: "Payment not found" };
+      }
+      
+      await writeData('payments.json', filteredPayments);
+      
+      revalidatePath('/admin');
+      revalidatePath('/admin/payments');
+      revalidatePath('/');
+      return { success: true, message: 'Payment deleted successfully.' };
+    } catch (error) {
+      return { success: false, message: 'Failed to delete payment.' };
     }
-    
-    await writeData('payments.json', filteredPayments);
-    
-    revalidatePath('/admin');
-    revalidatePath('/admin/payments');
-    revalidatePath('/');
-    return { success: true, message: 'Payment deleted successfully.' };
 }
 
 export async function getPaymentsByMemberId(memberId: string): Promise<Payment[]> {
@@ -282,41 +297,49 @@ const expenseSchema = z.object({
 });
 
 export async function createExpense(data: unknown): Promise<{ success: boolean; message: string }> {
-  const validation = expenseSchema.safeParse(data);
-  if (!validation.success) {
-    return { success: false, message: 'Invalid expense data.' };
+  try {
+    const validation = expenseSchema.safeParse(data);
+    if (!validation.success) {
+      return { success: false, message: 'Invalid expense data.' };
+    }
+
+    const expenses = await readData<Expense>('expenses.json');
+    const newExpense: Expense = {
+      id: `expense-${Date.now()}`,
+      ...validation.data,
+      date: new Date().toISOString(),
+    };
+
+    expenses.push(newExpense);
+    await writeData('expenses.json', expenses);
+
+    revalidatePath('/admin/expenses');
+    revalidatePath('/admin');
+    revalidatePath('/');
+    revalidatePath('/expenses');
+    return { success: true, message: 'Expense created successfully.' };
+  } catch (error) {
+    return { success: false, message: 'Failed to create expense.' };
   }
-
-  const expenses = await readData<Expense>('expenses.json');
-  const newExpense: Expense = {
-    id: `expense-${Date.now()}`,
-    ...validation.data,
-    date: new Date().toISOString(),
-  };
-
-  expenses.push(newExpense);
-  await writeData('expenses.json', expenses);
-
-  revalidatePath('/admin/expenses');
-  revalidatePath('/admin');
-  revalidatePath('/');
-  revalidatePath('/expenses');
-  return { success: true, message: 'Expense created successfully.' };
 }
 
 export async function deleteExpense(id: string): Promise<{ success: boolean; message: string }> {
     if (!id) return { success: false, message: "Invalid ID" };
 
-    const expenses = await readData<Expense>('expenses.json');
-    const filteredExpenses = expenses.filter(e => e.id !== id);
-    if (expenses.length === filteredExpenses.length) {
-        return { success: false, message: "Expense not found" };
+    try {
+      const expenses = await readData<Expense>('expenses.json');
+      const filteredExpenses = expenses.filter(e => e.id !== id);
+      if (expenses.length === filteredExpenses.length) {
+          return { success: false, message: "Expense not found" };
+      }
+      await writeData('expenses.json', filteredExpenses);
+      
+      revalidatePath('/admin/expenses');
+      revalidatePath('/admin');
+      revalidatePath('/');
+      revalidatePath('/expenses');
+      return { success: true, message: 'Expense deleted successfully.' };
+    } catch (error) {
+      return { success: false, message: 'Failed to delete expense.' };
     }
-    await writeData('expenses.json', filteredExpenses);
-    
-    revalidatePath('/admin/expenses');
-    revalidatePath('/admin');
-    revalidatePath('/');
-    revalidatePath('/expenses');
-    return { success: true, message: 'Expense deleted successfully.' };
 }
